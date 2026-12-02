@@ -3,14 +3,18 @@
 ``list<null>``, which raises ``TypeError`` against real ``list<int64>`` shards. :func:`build_rejection_row` and
 :func:`blank_conversation` carry real types; the VLM map pins its schema via ``features=``."""
 
+from pathlib import Path
+
 import pyarrow as pa
 import pytest
 from datasets import Dataset
+from tokenizers import Tokenizer, models, pre_tokenizers
+from transformers import PreTrainedTokenizerFast
 
 from halo.configs.grpo_online import OnlineGRPOScriptArguments
 from halo.data.pipeline.coordinated_map import coordinated_map_and_filter
 from halo.data.pipeline.rejected_rows import blank_conversation, build_rejection_row, is_valid_example
-from halo.data.pipeline.text_rows import build_chat_row_processor
+from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset, tokenize_vlm_dataset
 from halo.data.turn_markers import resolve_eos_token_ids
@@ -175,12 +179,100 @@ def test_tokenize_dataset_text_mode_survives_all_rejected_writer_batch():
         assert row["input_ids"] and all(row["attention_mask"])
 
 
+@pytest.mark.parametrize(("append_eos", "pack_sequences"), [(True, False), (False, True)])
+def test_batched_text_tokenization_matches_scalar_rows(append_eos, pack_sequences, caplog):
+    backend = Tokenizer(models.WordLevel({"[UNK]": 0, "hello": 1, "café": 2, "[EOS]": 3}, unk_token="[UNK]"))
+    backend.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
+    tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend, eos_token="[EOS]")
+    texts = [None, ""] * (_NUM_REJECTED // 2) + ["hello", None, "  ", "café", "hello café [EOS] hello", "hello"]
+    dataset = Dataset.from_dict({"body": texts, "labels": [99] * len(texts)})
+    config = PreprocessingConfig(
+        model_name_or_path="fake/model",
+        mode="text",
+        text_field="body",
+        max_length=3,
+        append_eos=append_eos,
+        pack_sequences=pack_sequences,
+        num_proc=2,
+    )
+    scalar = build_text_row_processor(
+        tokenizer, config.max_length, config.text_field, append_eos, truncate=not pack_sequences
+    )
+    expected = [row for row in map(scalar, dataset) if is_valid_example(row)]
+
+    tokenized = tokenize_dataset(dataset, tokenizer, config)
+    assert list(tokenized) == expected
+    assert tokenized.data.schema.field("input_ids").type == pa.list_(pa.int32())
+    assert tokenized.data.schema.field("attention_mask").type == pa.list_(pa.int8())
+    assert f"Filtered out {len(dataset) - len(expected)}/{len(dataset)} examples" in caplog.text
+
+    caches = {Path(file["filename"]): Path(file["filename"]).stat().st_mtime_ns for file in tokenized.cache_files}
+    assert caches
+    cached = tokenize_dataset(dataset, tokenizer, config)
+    assert list(cached) == expected and cached.features == tokenized.features
+    assert {Path(file["filename"]) for file in cached.cache_files} == caches.keys()
+    assert all(path.stat().st_mtime_ns == mtime for path, mtime in caches.items())
+
+    first_ids = [1, 3] if append_eos else [1]
+    assert expected[0] == {"input_ids": first_ids, "attention_mask": [1] * len(first_ids)}
+    assert expected[-2]["input_ids"] == ([1, 2, 3] if append_eos else [1, 2, 3, 1])
+
+
 def test_tokenize_dataset_all_rejected_still_fails_loud():
     """A split whose every row is rejected raises and does not train on nothing."""
     dataset = Dataset.from_dict({"text": ["", "", ""]})
     config = PreprocessingConfig(model_name_or_path="fake/model", mode="text", max_length=16, num_proc=1)
     with pytest.raises(ValueError, match="Every example in the 'train' split was dropped"):
         tokenize_dataset(dataset, _WordTokenizer(), config)
+
+
+def test_fused_text_tokenization_rejects_entire_split():
+    backend = Tokenizer(models.WordLevel({"[UNK]": 0}, unk_token="[UNK]"))
+    backend.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
+    tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend)
+    dataset = Dataset.from_dict({"text": [None, "", " ", "\t"]})
+    config = PreprocessingConfig(model_name_or_path="fake/model", mode="text", max_length=16, num_proc=2)
+
+    with pytest.raises(ValueError, match="Every example in the 'train' split was dropped during tokenization"):
+        tokenize_dataset(dataset, tokenizer, config)
+
+
+def test_batched_text_tokenization_keeps_existing_arrow_width():
+    backend = Tokenizer(models.WordLevel({"[UNK]": 0, "hello": 1}, unk_token="[UNK]"))
+    tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend)
+    dataset = Dataset.from_dict({"text": ["", "hello"], "input_ids": [[4.5], [2.5]]})
+    config = PreprocessingConfig(model_name_or_path="fake/model", mode="text", num_proc=1)
+
+    tokenized = tokenize_dataset(dataset, tokenizer, config)
+    assert tokenized.features["input_ids"] == dataset.features["input_ids"]
+    assert list(tokenized) == [{"input_ids": [1.0], "attention_mask": [1]}]
+
+
+@pytest.mark.parametrize("configuration", ["padding", "truncation", "special_tokens", "model_max_length"])
+def test_batched_text_tokenization_preserves_hf_state_and_warnings(configuration):
+    backend = Tokenizer(models.WordLevel({"[UNK]": 0, "hello": 1, "[EOS]": 2}, unk_token="[UNK]"))
+    backend.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
+    finite_limit = configuration == "model_max_length"
+    tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend, eos_token="[EOS]")
+    backend = tokenizer.backend_tokenizer
+
+    if configuration == "padding":
+        backend.enable_padding(length=6)
+    elif configuration == "truncation":
+        backend.enable_truncation(max_length=1)
+    elif configuration == "special_tokens":
+        backend.encode_special_tokens = not tokenizer.split_special_tokens
+    else:
+        tokenizer.model_max_length = 2
+
+    process = build_text_row_processor(tokenizer, 16, append_eos=False, truncate=False, batched=True)
+    assert process({"text": ["hello hello hello"]}) == {"input_ids": [[1, 1, 1]], "attention_mask": [[1, 1, 1]]}
+    assert backend.padding is None and backend.truncation is None
+    assert backend.encode_special_tokens == tokenizer.split_special_tokens
+    assert (
+        tokenizer.deprecation_warnings.get("sequence-length-is-longer-than-the-specified-maximum", False)
+        is finite_limit
+    )
 
 
 def test_map_and_filter_survives_all_rejected_string_writer_batch():

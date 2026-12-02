@@ -1,10 +1,11 @@
 """Text row processors: the per-row chat render and tokenization a coordinated map runs over a text corpus."""
 
 import functools
+import sys
 from collections.abc import Callable
 from typing import Any
 
-from transformers import PreTrainedTokenizer
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
 
 from halo.data.chat_render import (
     render_chat_template,
@@ -152,31 +153,82 @@ def build_chat_row_processor(
     return process_row
 
 
+def _encode_text_batch(tokenizer: PreTrainedTokenizer, documents: list[str]) -> list[list[int]]:
+    """Encode unpadded raw text and return the token IDs in document order."""
+    if not documents:
+        return []
+    if type(tokenizer) is PreTrainedTokenizerFast:
+        model_max_length = tokenizer.model_max_length
+        backend = tokenizer.backend_tokenizer
+        # The direct call assumes HF's requested backend state.
+        if (
+            isinstance(model_max_length, int)
+            and backend.padding is None
+            and backend.truncation is None
+            and backend.encode_special_tokens == tokenizer.split_special_tokens
+        ):
+            encodings = backend.encode_batch_fast(documents, add_special_tokens=False)
+            if model_max_length >= sys.maxsize or all(len(encoding) <= model_max_length for encoding in encodings):
+                return [encoding.ids for encoding in encodings]
+            # Let HF warn about the first over-limit document using its once-per-tokenizer state.
+            del encodings
+    return tokenizer(
+        documents,
+        add_special_tokens=False,
+        truncation=False,
+        padding=False,
+        return_attention_mask=False,
+        return_token_type_ids=False,
+    )["input_ids"]
+
+
 def build_text_row_processor(
     tokenizer: PreTrainedTokenizer,
     max_length: int,
     text_field: str = "text",
     append_eos: bool = True,
     truncate: bool = True,
+    *,
+    batched: bool = False,
+    drop_rejected: bool = False,
 ) -> Callable[[dict[str, Any]], dict[str, Any]]:
-    """Row map for raw-text (pretraining) documents: a trailing EOS per document so packing keeps boundaries, the typed
-    rejection row for empty text. ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split``
-    keeps it, ``bfd`` drops it)."""
-    eos_id = tokenizer.eos_token_id
+    """Encode raw-text documents singly or in batches, with a trailing EOS and a typed rejection for empty text.
+    ``truncate=False`` leaves overflow to the packing strategy. A batch may omit rejected rows when its Arrow
+    features are declared, including when the entire batch is rejected."""
+    eos_id = tokenizer.eos_token_id if append_eos else None
+    cap = max_length - int(eos_id is not None)
+
+    def format_tokens(ids: list[int]) -> dict[str, list[int]]:
+        if truncate and len(ids) > cap:
+            ids = ids[:cap]
+        if eos_id is not None:
+            ids = ids + [eos_id]
+        return {"input_ids": ids, "attention_mask": [1] * len(ids)}
 
     def process_row(row: dict[str, Any]) -> dict[str, Any]:
         text = row.get(text_field)
         if not isinstance(text, str) or not text:
             return build_rejection_row()
         ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
-        add_eos = append_eos and eos_id is not None
-        # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
-        if truncate:
-            cap = max_length - 1 if add_eos else max_length
-            if len(ids) > cap:
-                ids = ids[:cap]
-        if add_eos:
-            ids = ids + [eos_id]
-        return {"input_ids": ids, "attention_mask": [1] * len(ids)}
+        return format_tokens(ids)
 
-    return process_row
+    def process_batch(batch: dict[str, Any]) -> dict[str, Any]:
+        texts = batch[text_field]
+        valid_rows = [isinstance(text, str) and bool(text) for text in texts]
+        documents = [text for text, valid in zip(texts, valid_rows, strict=True) if valid]
+        encodings = _encode_text_batch(tokenizer, documents)
+        if len(encodings) != len(documents):
+            raise ValueError("The raw-text tokenizer returned a different number of encodings than documents.")
+        encoded_rows = map(format_tokens, encodings)
+        if drop_rejected:
+            # Every emitted mask is all ones. Empty ids are the only remaining rejection after selecting documents.
+            rows = (row for row in encoded_rows if row["input_ids"])
+        else:
+            rows = (next(encoded_rows) if valid else build_rejection_row() for valid in valid_rows)
+        columns = {"input_ids": [], "attention_mask": []}
+        for row in rows:
+            for column in columns:
+                columns[column].append(row[column])
+        return columns
+
+    return process_batch if batched else process_row

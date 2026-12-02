@@ -6,11 +6,11 @@ from collections.abc import Callable
 from typing import Any
 
 import torch
-from datasets import Dataset, Features
+from datasets import Dataset, Features, List, Value
 from jinja2 import TemplateError
 from PIL import UnidentifiedImageError
 from PIL.Image import DecompressionBombError
-from transformers import AutoConfig, PreTrainedTokenizer
+from transformers import AutoConfig, PreTrainedTokenizer, PreTrainedTokenizerFast
 
 from halo.data.completion_spans import (
     PACKED_SPAN_POLICY,
@@ -59,6 +59,10 @@ _VLM_ROW_DATA_ERRORS = (
 
 # Rows the fully-masked-labels refusal probes at each end of a baked split.
 _LABEL_PROBE_ROWS = 64
+# Bound the number of untruncated documents held by the tokenizer at once.
+_TEXT_TOKENIZATION_BATCH_ROWS = 64
+# Match datasets' inferred widths while giving a wholly rejected shard a concrete schema.
+_TEXT_TOKENIZATION_FEATURES = Features({"input_ids": List(Value("int32")), "attention_mask": List(Value("int8"))})
 
 
 def _completion_only_labels(
@@ -103,7 +107,7 @@ def resolve_label_eos_token_ids(config: PreprocessingConfig, tokenizer: PreTrain
     return resolve_eos_token_ids(tokenizer, hf_config, generation_config)
 
 
-def _drop_rejected_rows(
+def _filter_and_report_rejections(
     tokenized: Dataset,
     config: PreprocessingConfig,
     split_name: str,
@@ -111,15 +115,17 @@ def _drop_rejected_rows(
     stage: str,
     cause: str,
     context: str,
+    original_len: int | None = None,
 ) -> Dataset:
-    """Refuses a split that lost every row: a config error, and ``cause`` names the ones that apply to ``stage``."""
-    original_len = len(tokenized)
-    tokenized = coordinated_filter(
-        tokenized,
-        is_valid_example,
-        desc=f"filtering {split_name}",
-        num_proc=resolve_map_num_proc(config.num_proc),
-    )
+    """Filter when the map has not done so, report rejections, and raise when a nonempty split lost all its rows."""
+    if original_len is None:
+        original_len = len(tokenized)
+        tokenized = coordinated_filter(
+            tokenized,
+            is_valid_example,
+            desc=f"filtering {split_name}",
+            num_proc=resolve_map_num_proc(config.num_proc),
+        )
     filtered_len = len(tokenized)
 
     if original_len > 0 and filtered_len == 0:
@@ -153,7 +159,12 @@ def _reject_fully_masked_labels(tokenized: Dataset, split_name: str) -> None:
 
 
 def _row_processor(
-    config: PreprocessingConfig, tokenizer: PreTrainedTokenizer, eos_token_ids: frozenset[int] | None
+    config: PreprocessingConfig,
+    tokenizer: PreTrainedTokenizer,
+    eos_token_ids: frozenset[int] | None,
+    *,
+    batched: bool,
+    drop_rejected: bool,
 ) -> Callable:
     """A packed raw-text artifact leaves the overflow to the strategy."""
     if config.mode == "text":
@@ -163,6 +174,8 @@ def _row_processor(
             text_field=config.text_field,
             append_eos=config.append_eos,
             truncate=not config.pack_sequences,
+            batched=batched,
+            drop_rejected=drop_rejected,
         )
     return build_chat_row_processor(
         tokenizer=tokenizer,
@@ -230,16 +243,49 @@ def tokenize_dataset(
     if config.mode != "text" and eos_token_ids is None:
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
 
+    dataset_format = dataset.format
+    batched = (
+        config.mode == "text"
+        and config.tokenizer_backend == "hf"
+        and isinstance(tokenizer, PreTrainedTokenizerFast)
+        and dataset_format["type"] is None
+        and config.text_field in dataset_format["columns"]
+    )
+    # An attached index prevents shrinking the dataset. Existing output columns can affect Arrow inference, and a
+    # tokenizer subclass may emit ids outside its vocabulary. Leave those inputs on the two-pass path.
+    drop_rejected = (
+        batched
+        and type(tokenizer) is PreTrainedTokenizerFast
+        and len(dataset) > 0
+        and not dataset.list_indexes()
+        and not _TEXT_TOKENIZATION_FEATURES.keys() & dataset.column_names
+        and max(tokenizer.get_vocab().values(), default=0) < 2**31
+        and (tokenizer.eos_token_id is None or tokenizer.eos_token_id < 2**31)
+    )
+    map_kwargs: dict[str, Any] = {"batched": True, "batch_size": _TEXT_TOKENIZATION_BATCH_ROWS} if batched else {}
+    cache_key_extras: dict[str, Any] = {}
+    if config.mode == "text":
+        # The row map's nested formatting helper hides these settings from closure fingerprinting.
+        cache_key_extras = {
+            "max_length": config.max_length,
+            "truncate": not config.pack_sequences,
+            "append_eos": config.append_eos,
+        }
+    if drop_rejected:
+        map_kwargs["features"] = _TEXT_TOKENIZATION_FEATURES
+        cache_key_extras["features"] = _TEXT_TOKENIZATION_FEATURES.to_dict()
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
     tokenized = coordinated_map(
         dataset,
-        _row_processor(config, tokenizer, eos_token_ids),
+        _row_processor(config, tokenizer, eos_token_ids, batched=batched, drop_rejected=drop_rejected),
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
+        cache_key_extras=cache_key_extras,
+        **map_kwargs,
     )
-    tokenized = _drop_rejected_rows(
+    tokenized = _filter_and_report_rejections(
         tokenized,
         config,
         split_name,
@@ -249,6 +295,7 @@ def tokenize_dataset(
             "assistant_message_template that does not match the rendered assistant turn"
         ),
         context=f"tokenization of '{split_name}' (rows over max_length={config.max_length})",
+        original_len=len(dataset) if drop_rejected else None,
     )
     tokenized = _bake_labels(tokenized, tokenizer, config, split_name, eos_token_ids)
     _reject_fully_masked_labels(tokenized, split_name)
@@ -431,7 +478,7 @@ def tokenize_vlm_dataset(
             "max_pixels": config.max_pixels,
         },
     )
-    tokenized = _drop_rejected_rows(
+    tokenized = _filter_and_report_rejections(
         tokenized,
         config,
         split_name,
