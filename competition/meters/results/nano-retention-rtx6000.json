@@ -1,0 +1,172 @@
+{
+  "adapter_eval_command": "PYTHONPATH=\"$PWD\" python -B competition/meters/eval_bf16_holdouts.py \"$(mktemp -d)\" --adapter \"$HALO_ADAPTER_PATH\"",
+  "adapter_sha256": {
+    "adapter_config.json": "34f41b50bc44929d629208eb6104b5ad982463f37c622c0c48a0eb13682f9c56",
+    "adapter_model.safetensors": "50e674b8757bcf276a9e012c05a52bb7646b0370aa8dd2594f81d0b22909b30d"
+  },
+  "aggregate": {
+    "adapter": {
+      "cases": 288,
+      "exact_masks": 202,
+      "exact_reconciliations": 210,
+      "false_abstentions": 0,
+      "invalid_masks": 6,
+      "missed_conflicts": 7,
+      "out_of_scope_masks": 41
+    },
+    "base": {
+      "cases": 288,
+      "exact_masks": 37,
+      "exact_reconciliations": 49,
+      "false_abstentions": 0,
+      "invalid_masks": 4,
+      "missed_conflicts": 7,
+      "out_of_scope_masks": 185
+    }
+  },
+  "attention": "sdpa",
+  "base_eval_command": "PYTHONPATH=\"$PWD\" python -B competition/meters/eval_bf16_holdouts.py \"$(mktemp -d)\"",
+  "candidate_commit": "cc5b6859b81303c15bea6e11808575ec75774b19",
+  "corpus_sha256": {
+    "eval_gold.jsonl": "18c336b3ce269756a53bbe48b82bab3721b8a19da797af2c288ae0358a2fe7e4",
+    "eval_inputs.jsonl": "ddaacc3603386af35538b5fa1773928369119a2379fcd6a4941e2b90c0b416b3",
+    "train.jsonl": "91e9a2f4eaa6f632327a2a60858daaac23bd7c05be13b7c200630d18b6f6b17f"
+  },
+  "decoding": {
+    "batch_size": 1,
+    "context": 512,
+    "greedy": true,
+    "max_new_tokens": 8
+  },
+  "hardware": {
+    "capability": [
+      12,
+      0
+    ],
+    "cuda": "13.0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "hardware": "RTX 6000 PRO",
+    "memory_bytes": 102038896640,
+    "torch": "2.11.0+cu130"
+  },
+  "image": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
+  "instance_type": "g7e.2xlarge",
+  "model": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+  "paired_replay_command": "python -B competition/meters/replay_bf16.py --retention \"$(mktemp -d)\"",
+  "precision": "bf16",
+  "prediction_sha256": {
+    "adapter": "6eaf9be5aa1e483a38952ac158addeb7a1e233f0b3d74b243efff286dbe1ebdb",
+    "base": "4e09a51b9bdd5f3fcdecfa894b57dc629778e4cd80de315f3d934e38fa7ae695"
+  },
+  "result_archive_sha256": "a9db197d9db35e55fa563706b748052ddbdf8a41c92dc1922b1876efb19143c6",
+  "revision": "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+  "seeds": {
+    "176813": {
+      "adapter": {
+        "cases": 96,
+        "exact_masks": 72,
+        "exact_reconciliations": 73,
+        "false_abstentions": 0,
+        "invalid_masks": 1,
+        "missed_conflicts": 3,
+        "out_of_scope_masks": 11
+      },
+      "base": {
+        "cases": 96,
+        "exact_masks": 9,
+        "exact_reconciliations": 11,
+        "false_abstentions": 0,
+        "invalid_masks": 0,
+        "missed_conflicts": 1,
+        "out_of_scope_masks": 67
+      }
+    },
+    "190081": {
+      "adapter": {
+        "cases": 96,
+        "exact_masks": 65,
+        "exact_reconciliations": 69,
+        "false_abstentions": 0,
+        "invalid_masks": 0,
+        "missed_conflicts": 2,
+        "out_of_scope_masks": 13
+      },
+      "base": {
+        "cases": 96,
+        "exact_masks": 13,
+        "exact_reconciliations": 19,
+        "false_abstentions": 0,
+        "invalid_masks": 1,
+        "missed_conflicts": 1,
+        "out_of_scope_masks": 61
+      }
+    },
+    "29581": {
+      "adapter": {
+        "cases": 96,
+        "exact_masks": 65,
+        "exact_reconciliations": 68,
+        "false_abstentions": 0,
+        "invalid_masks": 5,
+        "missed_conflicts": 2,
+        "out_of_scope_masks": 17
+      },
+      "base": {
+        "cases": 96,
+        "exact_masks": 15,
+        "exact_reconciliations": 19,
+        "false_abstentions": 0,
+        "invalid_masks": 3,
+        "missed_conflicts": 5,
+        "out_of_scope_masks": 57
+      }
+    }
+  },
+  "source_archive_sha256": "e0a635a00771a38cd4c58a3fe8fa2b487f0f45b1c97717bc7e7c3276910ae34c",
+  "split_sha256": {
+    "176813": {
+      "eval_gold.jsonl": "4032438184f4fa7b28b9065582f8592d6e142640043be55594a35ed589441b10",
+      "eval_inputs.jsonl": "9f11210d0d6bc30a57038de5d636a321c53448e47bef39fcee5496369adca36a"
+    },
+    "190081": {
+      "eval_gold.jsonl": "6d107c40b472037e616194a898ef3160146f0781a5b2cd9b09e5488cf9ca874a",
+      "eval_inputs.jsonl": "4c4c25efc96c3744613122abf226893ad4cf0b015076108a2d6f955e64268147"
+    },
+    "29581": {
+      "eval_gold.jsonl": "2e9c1e34b9b8b2ebc81a2d9328a822f4d19cfcea2968fc5620ab27a9517ad9f0",
+      "eval_inputs.jsonl": "df4788869719a666da1bf9fe625e453e43a557ec9a15d2481fcb919e4e8b3193"
+    }
+  },
+  "stage_wall_seconds": {
+    "adapter": 43.766,
+    "base": 112.785,
+    "generate": 0.264,
+    "hardware": 2.066,
+    "preflight": 5.42,
+    "score-adapter": 0.064,
+    "score-base": 0.064,
+    "train": 90.385
+  },
+  "stock_base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "total_wall_seconds": 254.861,
+  "trainer_state_sha256": "39c19600e052d84ab126696e092daceda4f7c223caf5db29f95ebc277c623d65",
+  "training": {
+    "base_recipe": "competition/meters/nano4b-evidence-lora.yaml",
+    "effective_recipe_overrides": {
+      "dataset": "/case/results/train.jsonl",
+      "max_steps": 120,
+      "output_dir": "/case/results/checkpoints",
+      "save_steps": 120
+    },
+    "effective_recipe_sha256": "8bb8fc3cef4684aad406abd227179da71cb5f06bf4e02c9a69be57e8b157a9a9",
+    "measured_train_argv": [
+      "/usr/bin/python",
+      "-B",
+      "scripts/training/sft.py",
+      "/case/results/recipe.yaml"
+    ],
+    "optimizer_steps": 120,
+    "rows": 480,
+    "training_seed": 42
+  }
+}

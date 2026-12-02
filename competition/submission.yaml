@@ -35,8 +35,9 @@ title: "Meter reconciliation with Nemotron Nano 4B and balanced scope pairs"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: >-
-  Halo SFT teaches Nemotron Nano to reconcile synthetic interval readings into an integer Wh
-  total with source IDs and abstain on conflicting duplicate readings inside a closed window.
+  Halo SFT teaches Nemotron Nano to select source readings for synthetic interval reconciliation.
+  A deterministic reconciler converts units, returns the integer Wh total with source IDs,
+  and abstains on conflicting duplicate readings inside the requested window.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -59,8 +60,8 @@ run:
   command: 'python -B competition/meters/replay_bf16.py --retention "$(mktemp -d)"'
   config: "competition/meters/nano4b-evidence-lora.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "RTX 6000 PRO"
+  minutes: 4.248    # Measured clean replay wall 254.861 seconds, rounded up to the next 0.001 minute.
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -72,14 +73,16 @@ run:
 result:
   metric: "Joint exact match for Wh total and source IDs"
   unit: "fraction"
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
+  baseline: 0.1701388888888889    # 49/288
+  value: 0.7291666666666666      # 210/288
+  repeats: 3         # Three paired evaluation seeds using one trained checkpoint.
   seed: 42
   conditions: >-
-    Planned 120 optimizer updates of attention-only BF16 LoRA SFT on one GPU with microbatch 1,
-    gradient accumulation 4 and a 512-token cap. The 480-row curriculum pairs 384 retained examples
-    with 96 balanced scope examples. Matched greedy evaluation uses 288 frozen development cases.
+    One native BF16 SDPA run on an RTX PRO 6000 Blackwell Server Edition. Attention-only rank-16
+    LoRA SFT used 120 updates, training seed 42, microbatch 1, gradient accumulation 4, and a 512-token
+    cap. The 480 training rows retain 384 original examples and add 96 balanced scope examples mixed
+    with seed 107027. The pinned base and the saved adapter decoded the same 288 frozen cases from
+    seeds 29581, 176813, and 190081, greedily with batch 1 and at most 8 new tokens per case.
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -110,11 +113,23 @@ finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "competition/meters/nano4b-evidence-lora.yaml"
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  command: |-
+    scratch="${HALO_NANO_TRAIN_SCRATCH:-$(mktemp -d)}"
+    export HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1
+    python -B competition/meters/retention_corpus.py "$scratch" &&
+    PYTHONPATH="$PWD/competition/meters:$PWD" python -B -c \
+      'from pathlib import Path; from sys import argv; from replay_bf16 import prepare_recipe; from retention_corpus import STEPS; prepare_recipe(Path(argv[1]).resolve(), STEPS)' "$scratch" &&
+    PYTHONPATH="$PWD" python -B scripts/training/sft.py "$scratch/recipe.yaml"
   dataset: ""           # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/meters/retention_corpus.py"
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: 'python -B competition/meters/eval_bf16_holdouts.py "$(mktemp -d)"'
+  eval_command: |-
+    scratch="${HALO_NANO_EVAL_SCRATCH:-$(mktemp -d)}"
+    set --
+    if [ -n "${HALO_ADAPTER_PATH:-}" ]; then
+      set -- --adapter "$HALO_ADAPTER_PATH"
+    fi
+    PYTHONPATH="$PWD" python -B competition/meters/eval_bf16_holdouts.py "$scratch" "$@"
   eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -160,12 +175,18 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+artifacts: ["competition/meters/results/nano-retention-rtx6000.json"]
 agents:
   - {name: "Codex", model: "GPT-6"}
-notes: "The retention replay materializes the evidence recipe with 120 training and save steps. It scores both sides on the same frozen development splits."
+notes: >-
+  Measured candidate cc5b6859b81303c15bea6e11808575ec75774b19. The clean replay wall of
+  254.861 seconds includes generation, preflight, base inference, stock training, adapter reload
+  and inference, and scoring. The trainer stage took 90.385 seconds. VM setup and image pulling
+  are outside the replay timer. The companion eval command scores one model per invocation.
 limitations: >-
-  Native single-card fit, adapter reload, and base and adapter quality are pending. The fourth holdout is a separate evaluation.
+  The three frozen synthetic splits were used for curriculum development and share one trained
+  checkpoint. The adapter still missed 7 of 48 true conflicts. Real meter data, fresh native
+  held-outs, and independent training repeats remain unmeasured.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
