@@ -2,6 +2,7 @@
 
 import logging
 
+import pytest
 from tokenizers import Tokenizer, models, pre_tokenizers
 from transformers import PreTrainedTokenizerFast
 
@@ -54,3 +55,7 @@ def test_finite_fast_tokenizer_matches_hf_over_limit_warning(caplog, monkeypatch
     assert caplog.record_tuples == warnings
     assert tokenizer.deprecation_warnings == reference.deprecation_warnings
     assert tokenizer.backend_tokenizer.to_str() == state
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
