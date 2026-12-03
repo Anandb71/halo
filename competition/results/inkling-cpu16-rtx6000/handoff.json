@@ -1,0 +1,49 @@
+{
+  "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "candidate_commit": "ad78195b626cad7ca6ec71bbcadfac2907bd911d",
+  "cold_whole_command_seconds": {
+    "base": 73.137,
+    "head": 61.11
+  },
+  "extra": {
+    "model": "thinkingmachines/Inkling-2-Small",
+    "reference_row": "inkling2-small-data-processing-cpu16"
+  },
+  "log_proofs": {
+    "base_cold": {
+      "archive_sha256": "173053b41f65eda8f1a17221b98e4bf24458c04338e35b211597bf695e7d292c",
+      "log": "halo-tokenizermeasure-inkling-db5-base-g7e.4xlarge-smoke-20261203-054020.log",
+      "log_sha256": "e15e0be42eea04e64b457034c19ccc0c84a20140adf12dc213e07a89a189d8ca"
+    },
+    "head_cold": {
+      "archive_sha256": "05936a94a278657f42cf9d948f7863913058227eb093f479d165de78bccd5d9a",
+      "log": "halo-tokenizermeasure-inkling-db5-head-g7e.4xlarge-smoke-20261203-055656.log",
+      "log_sha256": "f61c8b20b9dd893e688eea5b524c07e02924db5f03ddd28e2303de831593c169"
+    },
+    "pair": {
+      "archive_sha256": "c6200f00c870a1bfcd05f2fec1fee3e20a2d4f6a2e362ea6be7c8d8b90bd2825",
+      "log": "halo-tokenizerpaired-inkling-db5-g7e.4xlarge-smoke-20261203-051723.log",
+      "log_sha256": "a4f48a9d4945c4277d8fbe81283422327d388043540dff1522492d9f2301e81d"
+    }
+  },
+  "ordered_digest_sha256": "2876d98e55328484cd9777fbfa6d312017c6d5415e7bc39a44509c4afdd28d01",
+  "paired_host": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "gpu": {
+      "host": "0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 12.0, 97887, Disabled, 620.70.06",
+      "mode": "host-nvidia-smi-v1"
+    },
+    "image_digest": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
+    "provider": "aws-rtx"
+  },
+  "result_block_sha256": "b19fdc377bd7bfcdbca82e203c4489f9035967bce33287c871ca4758d3db590d",
+  "result_json_sha256": "b74536219c79afab252c25b1ec0ed3893cad1694659953f7e1b978a3ed168c54",
+  "run": {
+    "command": "python scripts/benchmarks/reference/compare.py measure inkling2-small-data-processing-cpu16",
+    "config": "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml",
+    "gpus": 1,
+    "hardware": "RTX 6000 PRO",
+    "minutes": 1.02
+  },
+  "track": "opt-inkling"
+}

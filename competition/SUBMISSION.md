@@ -19,7 +19,7 @@ Halo encodes raw text in batches to reduce tokenizer call overhead. With a suppo
 
 ## Result
 
-Paired timing against competition base `db5cca3f2f529557a50dc9c76d116469dfbbdb32` is pending.
+The stock CPU16 benchmark rose from **2,981.4 to 4,198.0 rows/s (+40.80%)** against `db5cca3f2f529557a50dc9c76d116469dfbbdb32`. Both arms produced identical ordered output digests. Median launch-to-exit time fell from 45.3 to 35.6 seconds. The standalone cold base and candidate commands reproduced the same digest. [Stock result](results/inkling-cpu16-rtx6000/result.json), [cold command evidence](results/inkling-cpu16-rtx6000/handoff.json)
 
 ## How to reproduce
 
@@ -27,15 +27,15 @@ Paired timing against competition base `db5cca3f2f529557a50dc9c76d116469dfbbdb32
 python scripts/benchmarks/reference/compare.py measure inkling2-small-data-processing-cpu16
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Use fresh scratch and Hub caches on a GPU host with 16 available CPUs. The benchmark ran on the CPUs of one AWS `g7e.4xlarge` with an RTX PRO 6000 Blackwell. The manifest reserves 1.02 minutes for the candidate's cold command.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+The measurement uses Halo's stock FineWeb-Edu reference row and the pinned Inkling 2 Small tokenizer specified by that row.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The measured workload is packed raw-text dataset preparation for the pinned tokenizer on one CPU16 host. The results describe dataset preprocessing throughput.
 
 ## Acknowledgment
 
