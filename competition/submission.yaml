@@ -34,7 +34,7 @@ partner_tracks: []
 title: "Batched raw-text preparation for Inkling 2 Small"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Batch raw-text encoding and remove the separate rejection pass when the tokenizer and dataset support it."
+description: "Batch raw-text encoding, fuse rejection, and skip masks discarded by packing."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -58,7 +58,7 @@ run:
   config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: ""
-  minutes: 1.02
+  minutes: 0.91
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -71,20 +71,21 @@ result:
   metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
   unit: rows/s
   repeats: 3
-  baseline: 2981.4
-  value: 4198.0
+  baseline: 4272.8
+  value: 5928.4
   conditions: 'reference row inkling2-small-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
     workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 1.4080 (+40.80%): the geometric mean of the speedups
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 1.3875 (+38.75%): the geometric mean of the speedups
     of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
     repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
-    head''s warm-up launch: whole sample 45.3/35.6, 35.6. Seconds the head''s median saves in the clock and from launch to
-    exit: whole sample 9.7/9.7. The head''s warm-up launch in the clock over its measured median: whole sample 1.00. CPU seconds
-    in the clock per pinned CPU and second, the median base/head: whole sample 0.71/0.60 by process tree, 0.71/0.60 by cgroup.'
+    head''s warm-up launch: whole sample 34.9/28.4, 28.5. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 6.5/6.5. The head''s warm-up launch in the clock over its measured median: whole sample 1.00. CPU seconds
+    in the clock per pinned CPU and second, the median base/head: whole sample 0.63/0.54 by process tree, 0.63/0.54 by cgroup.'
   points:
   - label: whole sample
-    baseline: 2981.4
-    value: 4198.0
+    baseline: 4272.8
+    value: 5928.4
+
   seed: null
 
 # ------------------------------------------------------------------------------------------------------------
@@ -144,7 +145,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: true
+final_review: false
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -161,7 +162,7 @@ writeup: "https://huggingface.co/spaces/Anandb71/halo-inkling-cpu16" # public wr
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/results/inkling-cpu16-rtx6000/result.json", "competition/results/inkling-cpu16-rtx6000/result.yaml", "competition/results/inkling-cpu16-rtx6000/handoff.json", "competition/results/inkling-cpu16-rtx6000/compare.log", "competition/results/inkling-cpu16-rtx6000/paired-report.log", "competition/results/inkling-cpu16-rtx6000/base-cold.log", "competition/results/inkling-cpu16-rtx6000/candidate-cold.log"]
+artifacts: ["competition/results/inkling-cpu16-packed-mask/result.json", "competition/results/inkling-cpu16-packed-mask/result.yaml", "competition/results/inkling-cpu16-packed-mask/handoff.json", "competition/results/inkling-cpu16-packed-mask/compare.log", "competition/results/inkling-cpu16-packed-mask/paired-report.log", "competition/results/inkling-cpu16-packed-mask/base-cold.log", "competition/results/inkling-cpu16-packed-mask/candidate-cold.log"]
 agents: [{name: "Codex", model: "GPT-6"}]
 notes: ""           # free form: anything else the judges should know
 limitations: "The measurement covers CPU data preparation on an RTX 6000 PRO host with the pinned tokenizer and FineWeb-Edu sample."

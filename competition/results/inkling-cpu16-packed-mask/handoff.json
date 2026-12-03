@@ -1,0 +1,51 @@
+{
+  "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "candidate_commit": "1110c0233edd2c4d59420bae0baf8ab27ba745f8",
+  "cold_whole_command_seconds": {
+    "base": 61.859,
+    "head": 54.5
+  },
+  "extra": {
+    "model": "thinkingmachines/Inkling-2-Small",
+    "reference_row": "inkling2-small-data-processing-cpu16"
+  },
+  "log_proofs": {
+    "base_cold": {
+      "archive_sha256": "338926b75828e1661e5f723b1a0475a10eb3ad1af7ff23642e89e9d34aa0363b",
+      "log": "halo-tokenizermeasure-inkling-packed-mask-db5-base-g7e.8xlarge-smoke-20261203-144109.log",
+      "log_sha256": "c81c617c11f789077e2b81b7a5f5e51abc3a74bd9224de8c622f53a6e78ed3a0"
+    },
+    "head_cold": {
+      "archive_sha256": "c6bc61b4ccf358af036f20743e918ae2ed9fb3608ee3171998241b6a255a1247",
+      "log": "halo-tokenizermeasure-inkling-packed-mask-db5-head-g7e.8xlarge-smoke-20261203-142459.log",
+      "log_sha256": "66a9fdf05e86464fadffb9c97f2e6b63de311b70d150b0c36899c9c59927b2f0"
+    },
+    "pair": {
+      "archive_sha256": "0f0f6e646b8a12498c03917d8122a3e60276e1c8e9830d1b2513385a09e67beb",
+      "log": "halo-tokenizerpaired-inkling-packed-mask-db5-g7e.8xlarge-smoke-20261203-140438.log",
+      "log_sha256": "1ebaee0ffcc5d4b069c6b9ea5f965beebcf085cbff668e3a9dd5d610a97f1aba"
+    }
+  },
+  "ordered_digest_sha256": "2876d98e55328484cd9777fbfa6d312017c6d5415e7bc39a44509c4afdd28d01",
+  "paired_host": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8559C",
+    "gpu": {
+      "host": "0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 12.0, 97887, Disabled, 620.70.06",
+      "mode": "host-nvidia-smi-v1"
+    },
+    "host_vcpus": 32,
+    "image_digest": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
+    "instance_type": "g7e.8xlarge",
+    "provider": "aws-rtx-g7e8"
+  },
+  "result_block_sha256": "0a8021d5bc09358f0a7da35258eb431663fcdde40dded5ddcd3a8d6a7b81e96e",
+  "result_json_sha256": "eb9fd6a01e76c61e4c48a27ac11434ae273993e48265104092d51b848fa31f51",
+  "run": {
+    "command": "python scripts/benchmarks/reference/compare.py measure inkling2-small-data-processing-cpu16",
+    "config": "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml",
+    "gpus": 1,
+    "hardware": "",
+    "minutes": 0.91
+  },
+  "track": "opt-inkling"
+}

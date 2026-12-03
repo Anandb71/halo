@@ -15,11 +15,11 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-Halo encodes raw text in batches to reduce tokenizer call overhead. With a supported tokenizer and dataset format, it drops rejected rows during tokenization and avoids a separate filtering pass. The cache fingerprint covers the text layout and EOS settings used to create the packed dataset.
+Halo encodes raw text in batches to reduce tokenizer call overhead. With a supported tokenizer and dataset format, it drops rejected rows during tokenization. On the fused path into the packer, it also skips allocating and writing the intermediate all-ones attention masks that packing discards. Unpacked and fallback paths retain their existing mask behavior.
 
 ## Result
 
-The stock CPU16 benchmark rose from **2,981.4 to 4,198.0 rows/s (+40.80%)** against `db5cca3f2f529557a50dc9c76d116469dfbbdb32`. Both arms produced identical ordered output digests. Median launch-to-exit time fell from 45.3 to 35.6 seconds. The standalone cold base and candidate commands reproduced the same digest. [Stock result](results/inkling-cpu16-rtx6000/result.json), [cold command evidence](results/inkling-cpu16-rtx6000/handoff.json)
+The stock CPU16 benchmark rose from **4,272.8 to 5,928.4 rows/s (+38.75%)** against `db5cca3f2f529557a50dc9c76d116469dfbbdb32`. Both arms produced identical ordered output digests. Median launch-to-exit time fell from 34.9 to 28.4 seconds. The standalone cold base and candidate commands reproduced the same digest. [Stock result](results/inkling-cpu16-packed-mask/result.json) · [Cold command evidence](results/inkling-cpu16-packed-mask/handoff.json)
 
 ## How to reproduce
 
@@ -27,7 +27,7 @@ The stock CPU16 benchmark rose from **2,981.4 to 4,198.0 rows/s (+40.80%)** agai
 python scripts/benchmarks/reference/compare.py measure inkling2-small-data-processing-cpu16
 ```
 
-Use fresh scratch and Hub caches on a GPU host with 16 available CPUs. The benchmark ran on the CPUs of one AWS `g7e.4xlarge` with an RTX PRO 6000 Blackwell. The manifest reserves 1.02 minutes for the candidate's cold command.
+Use fresh scratch and Hub caches on a host with at least 16 available CPUs. The benchmark ran on 16 pinned CPUs of an AWS `g7e.8xlarge`. The manifest records 0.91 minutes for the candidate's cold command.
 
 ## What it builds on
 
