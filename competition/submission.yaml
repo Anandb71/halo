@@ -57,7 +57,7 @@ run:
   command: "python scripts/benchmarks/reference/compare.py measure inkling2-small-data-processing-cpu16"
   config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: "RTX 6000 PRO"
+  hardware: ""
   minutes: 1.02
 
 # ------------------------------------------------------------------------------------------------------------
