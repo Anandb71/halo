@@ -20,7 +20,11 @@ python -B competition/meters/replay_bf16.py --retention /mnt/halo-scratch/nano-r
 
 The retention profile reproduces the frozen 480-row training JSONL and the three development splits used to evaluate the mixed curriculum. To regenerate the corpus without a model, run `python -B competition/meters/retention_corpus.py /tmp/nano-retention-corpus`. The training SHA-256 is `91e9a2f4eaa6f632327a2a60858daaac23bd7c05be13b7c200630d18b6f6b17f`.
 
-The stock trainer receives the evidence recipe with 120 optimizer updates and a save at step 120. The model is native BF16 with SDPA and an attention-only rank-16 adapter. The base and adapter processes each use the same 288 cases from seeds `29581`, `176813`, and `190081`. The fourth holdout remains separate. Scratch includes the mixed-corpus manifest, both raw prediction files, their scores, the effective recipe, and `checkpoints/checkpoint-120`. Native results and timing are pending.
+The stock trainer receives the evidence recipe with 120 optimizer updates and a save at step 120. The model is native BF16 with SDPA and an attention-only rank-16 adapter. The base and adapter processes each use the same 288 cases from seeds `29581`, `176813`, and `190081`. The fourth holdout remains separate. Scratch includes the mixed-corpus manifest, both raw prediction files, their scores, the effective recipe, and `checkpoints/checkpoint-120`. The RTX PRO 6000 run measured **49/288 → 210/288** exact reconciliations in **254.861 seconds**, including **90.385 seconds** in the trainer stage. [Run evidence](results/nano-retention-rtx6000.json)
+
+## Retrain from frozen files
+
+The [stock training command](stock_retrain.sh) can run from the unmodified Halo base checkout when its shell body is passed inline. Set `HALO_NANO_DATASET_REPO` and `HALO_NANO_DATASET_COMMIT` to the public dataset and its exact 40-character commit. The command downloads `train.jsonl` and `halo-sft.yaml` anonymously, verifies the archived hashes, sets the local input and output paths, and calls the stock SFT entry point. The direct download-and-train command passed offline staging and stock config checks. Its complete cold wall time is pending a live run with the published dataset.
 
 ## Evaluate an existing model
 
