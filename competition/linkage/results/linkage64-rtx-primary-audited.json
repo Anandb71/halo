@@ -1,0 +1,237 @@
+{
+  "audit_sha256": "dea7b226a2f0dcda7d897d5fbbe26c3dd8d834fc8a7a96a6e9f53966be55e0cb",
+  "evaluation_archive": "halo-ft-primary-eval-rtx6000-smoke-20261203-092051.zip",
+  "evaluation_archive_sha256": "6ffbd9f0d495f9a315a6531a4a23d9f2c0bed4288df48791ec94083b7286346d",
+  "evaluation_source_commit": "57640936305658d8ef96004762e4976de8a725f1",
+  "fence_protocol": "Both arms unwrap exactly one recognized JSON Markdown fence if the output has exactly two triple-backtick delimiters. The canonical scorer still applies its original typed contract.",
+  "hardware": {
+    "capability": [
+      12,
+      0
+    ],
+    "count": 1,
+    "cuda": "13.0",
+    "instance_type": "g7e.2xlarge",
+    "memory_bytes": 102038896640,
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "native_bf16_sdpa": true,
+    "torch": "2.11.0+cu130"
+  },
+  "image_digest": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
+  "pins": {
+    "checkpoint_sha256": {
+      "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+      "adapter_model.safetensors": "4046f46d7fd84f399001310be5f3ce9c57869b8fec80acc5f4ef564419136ce7"
+    },
+    "evaluated_rows_per_arm": 288,
+    "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "model_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+    "reference_sha256": "9d106bc8406b249045e57f714f13349a82b5a46ee0c5dd65bfbabb0b5bd104cf",
+    "seeds": [
+      73121,
+      73127,
+      73139
+    ],
+    "splits_sha256": {
+      "73121": {
+        "eval_gold.jsonl": "c7dfa25fa2b68b224b23f23640aecfc66687209fcdb333ef6aca23aa4f86a597",
+        "eval_inputs.jsonl": "e3650fa5aae4ca8b4cabb68f5b88eb3c59908811c8ae87610a9c716d21d44a4f"
+      },
+      "73127": {
+        "eval_gold.jsonl": "6630b89b78de4b2b9eb0f0ef4ab174103e92b3044fcbdf894ee3ed9934a8bf7b",
+        "eval_inputs.jsonl": "ceb94f2c24284ee2fb8fc37127ff120743ae33995f541f1cae886b37f53f5436"
+      },
+      "73139": {
+        "eval_gold.jsonl": "dc328a972166fa3db2213aa6975f15918b0c5f2d1a7f471bfa65d518620336ae",
+        "eval_inputs.jsonl": "1ae3d546bb0eac6b4b578d3560e7d032050a898e5c20ade503c3b5dc1790cf40"
+      }
+    },
+    "train_sha256": "5c4b83a3235f68f098874988fe6b94919319267a1afecd14e45c29f40bfee5a6"
+  },
+  "protocol": {
+    "attention": "sdpa",
+    "batch_size": 4,
+    "do_sample": false,
+    "dtype": "bfloat16",
+    "evaluation_only": true,
+    "gold_uploaded": false,
+    "max_new_tokens": 192,
+    "training_rows_uploaded": false
+  },
+  "raw_prediction_sha256": {
+    "ministral/adapter/73121.jsonl": "f59c58f0779043a7815410baf9247a4f11a6e4548d71c97e51c654245bbfee8f",
+    "ministral/adapter/73127.jsonl": "6d0e8eb20a7df0cb9e60a16fe4c6887c14218223be37373a3ed7834a7d4dc80d",
+    "ministral/adapter/73139.jsonl": "8cbdf78e6bccc35a4172280d0588ac1049b771506ae4dccd6d3be98e5ff77482",
+    "ministral/base/73121.jsonl": "302846858bbfa007c09aaa8e7d5e759d49dbe3bf670afe6de192bfb3d7ff53cd",
+    "ministral/base/73127.jsonl": "9dd65772d24ae7fbfde4de425e127dcb2f640d916323ee03ae1bf936018938c6",
+    "ministral/base/73139.jsonl": "1e13e7642ce4b08cb13a42e79b53ce4822bfe5bc06ad734c94b378cc4f412b60"
+  },
+  "scores": {
+    "aggregate": {
+      "adapter": {
+        "single_json_fence": {
+          "cases": 288,
+          "false_receipt_links": 9,
+          "gold_missing_receipts": 96,
+          "linkage_exact_matches": 276,
+          "malformed_answers": 0,
+          "wrong_document_id_cases": 10
+        },
+        "strict": {
+          "cases": 288,
+          "false_receipt_links": 9,
+          "gold_missing_receipts": 96,
+          "linkage_exact_matches": 276,
+          "malformed_answers": 0,
+          "wrong_document_id_cases": 10
+        }
+      },
+      "base": {
+        "single_json_fence": {
+          "cases": 288,
+          "false_receipt_links": 24,
+          "gold_missing_receipts": 96,
+          "linkage_exact_matches": 64,
+          "malformed_answers": 168,
+          "wrong_document_id_cases": 35
+        },
+        "strict": {
+          "cases": 288,
+          "false_receipt_links": 0,
+          "gold_missing_receipts": 96,
+          "linkage_exact_matches": 0,
+          "malformed_answers": 288,
+          "wrong_document_id_cases": 0
+        }
+      }
+    },
+    "per_seed": {
+      "73121": {
+        "adapter": {
+          "single_json_fence": {
+            "cases": 96,
+            "false_receipt_links": 4,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 91,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 4
+          },
+          "strict": {
+            "cases": 96,
+            "false_receipt_links": 4,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 91,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 4
+          }
+        },
+        "base": {
+          "single_json_fence": {
+            "cases": 96,
+            "false_receipt_links": 8,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 20,
+            "malformed_answers": 53,
+            "wrong_document_id_cases": 15
+          },
+          "strict": {
+            "cases": 96,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 96,
+            "wrong_document_id_cases": 0
+          }
+        }
+      },
+      "73127": {
+        "adapter": {
+          "single_json_fence": {
+            "cases": 96,
+            "false_receipt_links": 3,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 91,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 4
+          },
+          "strict": {
+            "cases": 96,
+            "false_receipt_links": 3,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 91,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 4
+          }
+        },
+        "base": {
+          "single_json_fence": {
+            "cases": 96,
+            "false_receipt_links": 7,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 24,
+            "malformed_answers": 54,
+            "wrong_document_id_cases": 10
+          },
+          "strict": {
+            "cases": 96,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 96,
+            "wrong_document_id_cases": 0
+          }
+        }
+      },
+      "73139": {
+        "adapter": {
+          "single_json_fence": {
+            "cases": 96,
+            "false_receipt_links": 2,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 94,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 2
+          },
+          "strict": {
+            "cases": 96,
+            "false_receipt_links": 2,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 94,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 2
+          }
+        },
+        "base": {
+          "single_json_fence": {
+            "cases": 96,
+            "false_receipt_links": 9,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 20,
+            "malformed_answers": 61,
+            "wrong_document_id_cases": 10
+          },
+          "strict": {
+            "cases": 96,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 96,
+            "wrong_document_id_cases": 0
+          }
+        }
+      }
+    }
+  },
+  "seconds_by_arm": {
+    "adapter": 234.536726,
+    "base": 399.136762
+  },
+  "selected_checkpoint_training": {
+    "hardware": "H100",
+    "optimizer_steps": 64,
+    "source_commit": "e5a2457d718c30e23bff50a3c4458b6debe24309"
+  },
+  "source_archive_sha256": "f132738fdfa2f3652e7141a1c7b90a405b4de1aadb96c9de0ea366cefb44ccc3",
+  "timing_scope": "Evaluation arms only. Anonymous stock retraining is pending independent timing.",
+  "track": "ft-mistral"
+}

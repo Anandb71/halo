@@ -23,23 +23,23 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-mistral"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: [modal]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Bilingual procurement document linkage"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "A Ministral LoRA pilot for selecting the order and receipt linked to an invoice in synthetic English and French records."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +54,89 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: |-
+    bash -s -- Anandb71/halo-ministral-receipt-linkage-64 573e5f70e04961083910bc4a4cce81f4ba0c3caf <<'HALO_STOCK_TRAIN'
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    if [[ $# -ne 2 ]]; then
+      printf 'Usage: %s DATASET_REPO_ID DATASET_COMMIT\n' "$0" >&2
+      exit 2
+    fi
+
+    checkout=$(pwd -P)
+    scratch_root=$(cd -- "${HALO_SCRATCH_ROOT:-${TMPDIR:-/tmp}}" && pwd -P)
+    if [[ $scratch_root == "$checkout" || $scratch_root == "$checkout/"* ]]; then
+      printf 'Choose a scratch root outside the Halo checkout\n' >&2
+      exit 2
+    fi
+    scratch=$(mktemp -d "$scratch_root/halo-ministral-linkage64.XXXXXXXX")
+
+    unset HF_TOKEN HF_TOKEN_PATH HUGGING_FACE_HUB_TOKEN HUGGINGFACE_HUB_TOKEN
+    unset HUGGINGFACE_HUB_CACHE TRANSFORMERS_CACHE PYTORCH_TRANSFORMERS_CACHE PYTORCH_PRETRAINED_BERT_CACHE
+    unset HF_HUB_OFFLINE HF_DATASETS_OFFLINE TRANSFORMERS_OFFLINE
+    export HF_ENDPOINT=https://huggingface.co
+    export HF_HOME="$scratch/hf" HF_DATASETS_CACHE="$scratch/hf/datasets"
+    export HF_HUB_CACHE="$scratch_root/halo-public-model-cache-$UID"
+    (umask 077 && mkdir -p -- "$HF_HUB_CACHE")
+    export HF_ASSETS_CACHE="$scratch/hf/assets" HF_XET_CACHE="$scratch/hf/xet" XDG_CACHE_HOME="$scratch/xdg"
+    export HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1
+    export PYTHONPATH="$checkout" PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
+    printf 'Halo stock replay scratch: %s\n' "$scratch"
+
+    python -B - "$scratch" "$1" "$2" <<'PY'
+    import hashlib
+    import json
+    import re
+    import sys
+    from pathlib import Path
+    from urllib.request import urlopen
+
+    scratch = Path(sys.argv[1]).resolve()
+    repo, revision = sys.argv[2:]
+    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}", repo) is None:
+        raise SystemExit("Expected the public Hugging Face dataset repo ID")
+    if re.fullmatch(r"[0-9a-f]{40}", revision) is None:
+        raise SystemExit("Expected the exact 40-hex dataset commit")
+    trainer = Path("scripts/training/sft.py")
+    if not trainer.is_file() or hashlib.sha256(trainer.read_bytes()).hexdigest() != (
+        "22b192b0451d3c5f1e7ab726921b18398146df791138309a5cb014b233a57ec6"
+    ):
+        raise SystemExit("Stock Halo trainer bytes differ from the e4048dd7 competition base")
+
+    prefix = f"https://huggingface.co/datasets/{repo}/resolve/{revision}"
+
+
+    def fetch(name, size, digest):
+        with urlopen(f"{prefix}/{name}", timeout=30) as response:
+            data = response.read(size + 1)
+        if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+            raise SystemExit(f"Pinned file differs: {name}")
+        return data
+
+
+    train = fetch("data/train.jsonl", 777945, "5c4b83a3235f68f098874988fe6b94919319267a1afecd14e45c29f40bfee5a6")
+    recipe = fetch("recipes/ministral-lora.yaml", 1018, "b31b42ce79c86b6eaf3983abc65f3e0983cdf3aecca22f7fb26785b64a4fea43")
+    for field_prefix, filename in ((b"  - ", "train.jsonl"), (b"output_dir: ", "checkpoints")):
+        anchor = field_prefix + b"/mnt/halo-procurement/" + filename.encode() + b"\n"
+        if recipe.count(anchor) != 1:
+            raise SystemExit(f"Pinned recipe is missing its expected {filename} path")
+        path = json.dumps(str(scratch / filename)).encode()
+        recipe = recipe.replace(anchor, field_prefix + path + b"\n", 1)
+
+    with (scratch / "train.jsonl").open("xb") as destination:
+        destination.write(train)
+    with (scratch / "ministral-lora.yaml").open("xb") as destination:
+        destination.write(recipe)
+    PY
+
+    exec python -B scripts/training/sft.py "$scratch/ministral-lora.yaml" \
+      --max_steps=64 --save_steps=64 --warmup_steps=5 --attn_implementation=sdpa
+    HALO_STOCK_TRAIN
+  config: "https://huggingface.co/datasets/Anandb71/halo-ministral-receipt-linkage-64/resolve/573e5f70e04961083910bc4a4cce81f4ba0c3caf/recipes/ministral-lora.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "RTX 6000 PRO"
+  minutes: null    # Awaiting a timed anonymous stock run on both clean checkouts.
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +146,40 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "strict joint document linkage exact match"
+  unit: "fraction"
+  baseline: 0.0
+  value: 0.9583333333333334
+  repeats: 3
+  seed: 42
+  conditions: >-
+    Three matched pairs of 96 prompts at frozen seeds 73121, 73127 and 73139 on one AWS EC2 RTX PRO 6000.
+    Both arms used greedy BF16 SDPA, batch size four, and a 192-token cap. The RTX run evaluated the
+    original H100-trained 64-step checkpoint and the pinned base. The checkpoint used 384 synthetic rows
+    at seed 42001, one example per device batch, accumulation of four, and a 1024-token limit. Strict
+    scores were 0/288 and 276/288. The base returned 288 malformed replies and the adapter returned zero.
+    The adapter scored 136/144 in English and 140/144 in French, with 9 false links on 96 missing receipts.
+    Symmetric single-JSON-fence scoring gave 64/288 and 276/288 exact, with 24/96 and 9/96 false links.
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "RTX seed 73121 strict exact, 0/96 to 91/96", baseline: 0.0, value: 0.9479166666666666}
+    - {label: "RTX seed 73127 strict exact, 0/96 to 91/96", baseline: 0.0, value: 0.9479166666666666}
+    - {label: "RTX seed 73139 strict exact, 0/96 to 94/96", baseline: 0.0, value: 0.9791666666666666}
+    - {label: "RTX pooled single JSON fence exact, 64/288 to 276/288", baseline: 0.2222222222222222, value: 0.9583333333333334}
+    - {label: "RTX single JSON fence false receipt links, 24/96 to 9/96", baseline: 0.25, value: 0.09375}
+    - {label: "Historical H100 Fresh seed 73121 strict exact, 0/96 to 90/96", baseline: 0.0, value: 0.9375}
+    - {label: "Historical H100 Fresh seed 73127 strict exact, 0/96 to 90/96", baseline: 0.0, value: 0.9375}
+    - {label: "Historical H100 Fresh seed 73139 strict exact, 0/96 to 94/96", baseline: 0.0, value: 0.9791666666666666}
+    - {label: "Historical H100 Fresh pooled exploratory single JSON fence, 68/288 to 274/288", baseline: 0.2361111111111111, value: 0.9513888888888888}
+    - {label: "Historical H100 Generated strict exact, 0/96 to 87/96", baseline: 0.0, value: 0.90625}
+    - {label: "Historical H100 Generated exploratory single JSON fence, 20/96 to 87/96", baseline: 0.20833333333333334, value: 0.90625}
+    - {label: "Historical H100 Independent original prompt strict exact, 0/24 on both", baseline: 0.0, value: 0.0}
+    - {label: "Historical H100 Independent original prompt exploratory single JSON fence, 0/24 on both", baseline: 0.0, value: 0.0}
+    - {label: "Historical H100 Independent explicit schema strict exact, 0/24 to 24/24", baseline: 0.0, value: 1.0}
+    - {label: "Historical H100 Independent explicit schema exploratory single JSON fence, 5/24 to 24/24", baseline: 0.20833333333333334, value: 1.0}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -104,12 +204,15 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  recipe: "competition/linkage/ministral-lora.yaml"
+  command: >-
+    python scripts/training/sft.py competition/linkage/ministral-lora.yaml
+    --max_steps=64 --save_steps=64 --warmup_steps=5 --attn_implementation=sdpa
   dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  dataset_code: "competition/linkage/generate.py"
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_command: >-
+    python competition/linkage/replay.py evaluate "${LINKAGE_SCRATCH:-$(mktemp -d)}" --adapter "${LINKAGE_ADAPTER_DIR:-}"
   eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -120,7 +223,12 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
+  used: >-
+    Modal supplied one NVIDIA H100 80 GB HBM3 per run using Halo Hopper 1.3.0.
+    The 412.454-second pilot covered generation, baseline inference, Halo SFT, and adapter inference.
+    The 342.070-second cold generation and training replay matched the pilot's source and data fingerprints.
+    The 684.296-second matched three-seed evaluation compared the base and selected adapter on H100.
+    AWS EC2 hosted the paired RTX PRO 6000 evaluation of the original checkpoint.
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -155,11 +263,43 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts:
+  - competition/linkage/results/linkage64-rtx-primary-audited.json
+  - competition/linkage/results/linkage64-multiseed-audited.json
+  - competition/linkage/results/linkage64-independent-audited.json
+  - competition/linkage/results/linkage64-rtx-hard-negatives-audited.json
+  - competition/linkage/results/linkage64-multiseed-run.json
+  - competition/linkage/results/selected-pilot.json
+  - competition/linkage/results/linkage64-stage-logs
+  - competition/linkage/results/linkage64-cold-training.json
+  - competition/linkage/results/linkage64-cold-training-logs
+agents: [{name: "Codex", model: "GPT-6"}]
+notes: >-
+  The RTX primary evaluation reused the H100-trained selected adapter over three frozen splits.
+  The RTX arm times were 399.137 seconds for the base and 234.537 seconds for the selected adapter.
+  Those are evaluation-only timings. The anonymous stock run time remains pending. The separate RTX
+  hard-negative experiment was rejected, and its score and training time belong to that experiment.
+  The historical H100 runs below used the original measured commands.
+  The proof verifies input, gold, training, source and adapter fingerprints and retains raw prediction hashes.
+  The initial seed 73111 scored 0/96 and 87/96, with eight adapter false links on 32 missing receipts.
+  The independently authored synthetic holdout was evaluated twice on the same 24 cases and checkpoint.
+  The original prompts omitted the precise JSON schema and produced 24 malformed answers for each model.
+  With the matched explicit contract, the base still produced 24 malformed answers, while the adapter
+  answered 12/12 English and 12/12 French examples exactly, with zero false links among 12 missing receipts.
+  The independent archive audit confirmed that the adapter gave 12/12 exact receipt IDs and quantities
+  when a receipt was present and 12/12 valid null receipts when one was absent.
+  The measured training stage took 147.961 seconds after base inference. The recorded stages totaled
+  412.454 seconds. A separate cold generation and training run took 342.070 seconds on one H100
+  with the same measured source and dataset fingerprints. The separate three-seed validation worker
+  took 684.296 seconds using the initially selected adapter.
+limitations: >-
+  All training and evaluation cases are synthetic single-line text records.
+  The three paired evaluations share one trained checkpoint.
+  The independent explicit-schema rerun reuses the original records and gold.
+  The adapter produced 9 false receipt links in 96 missing-receipt cases on RTX. The H100 result was 10/96.
+  Bare JSON formatting contributes to the strict gain. In the symmetric exploratory single-fence analysis,
+  all 64 pooled RTX base exact matches are on French records. The adapter scores 276 in total.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"}

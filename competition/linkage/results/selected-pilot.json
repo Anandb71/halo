@@ -1,0 +1,427 @@
+{
+  "adapter": {
+    "alpha": 32,
+    "rank": 16,
+    "sha256": {
+      "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+      "adapter_model.safetensors": "4046f46d7fd84f399001310be5f3ce9c57869b8fec80acc5f4ef564419136ce7"
+    },
+    "tensor_count": 476,
+    "weight_bytes": 89199976
+  },
+  "cold_generation_and_training_seconds": 342.07,
+  "cold_reproduction_proof": "competition/linkage/results/linkage64-cold-training.json",
+  "dataset_origin": "All training and evaluation cases are synthetic. The independent evaluation was authored separately from the generator.",
+  "decoding": {
+    "attention": "sdpa",
+    "batch_size": 4,
+    "do_sample": false,
+    "dtype": "bfloat16",
+    "max_new_tokens": 192
+  },
+  "generated_pilot": {
+    "archive": "modal-procurement-pilot-linkage64-20261202-125212.zip",
+    "archive_sha256": "1e5afe0a494ed9eb69991e5de4b386489fd6d221e5f332fca83eabea6d52eb76",
+    "dataset_sha256": {
+      "eval_gold.jsonl": "8002a051a7d3ae9e6d9a6f702f7983b1e23baebb578e5e5aa33225baae38b383",
+      "eval_inputs.jsonl": "d89ef618e14aa4987bd2e56b1d8e62e127cbee3e18081692d0a23758e993a638",
+      "train.jsonl": "5c4b83a3235f68f098874988fe6b94919319267a1afecd14e45c29f40bfee5a6"
+    },
+    "eval_count": 96,
+    "eval_seed": 73111,
+    "recorded_stages_total_seconds": 412.454,
+    "results": {
+      "adapter": {
+        "metrics": {
+          "by_language": {
+            "en": {
+              "cases": 48,
+              "exact_matches": 44
+            },
+            "fr": {
+              "cases": 48,
+              "exact_matches": 43
+            }
+          },
+          "cases": 96,
+          "false_receipt_link_rate": 0.25,
+          "false_receipt_links": 8,
+          "gold_missing_receipts": 32,
+          "linkage_exact_match": 0.90625,
+          "linkage_exact_matches": 87,
+          "malformed_answers": 0,
+          "wrong_document_id_cases": 8
+        },
+        "prediction_sha256": "b9497b122648af2889f78f804dc3a89e60580bc0f373b122dfda6abd44f98d65",
+        "recomputed_by_language": {
+          "en": {
+            "cases": 48,
+            "false_receipt_link_rate": 0.1875,
+            "false_receipt_links": 3,
+            "gold_missing_receipts": 16,
+            "linkage_exact_match": 0.9166666666666666,
+            "linkage_exact_matches": 44,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 3
+          },
+          "fr": {
+            "cases": 48,
+            "false_receipt_link_rate": 0.3125,
+            "false_receipt_links": 5,
+            "gold_missing_receipts": 16,
+            "linkage_exact_match": 0.8958333333333334,
+            "linkage_exact_matches": 43,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 5
+          }
+        },
+        "secondary_single_json_fence_metrics": {
+          "by_language": {
+            "en": {
+              "cases": 48,
+              "exact_matches": 44
+            },
+            "fr": {
+              "cases": 48,
+              "exact_matches": 43
+            }
+          },
+          "cases": 96,
+          "false_receipt_link_rate": 0.25,
+          "false_receipt_links": 8,
+          "gold_missing_receipts": 32,
+          "linkage_exact_match": 0.90625,
+          "linkage_exact_matches": 87,
+          "malformed_answers": 0,
+          "wrong_document_id_cases": 8
+        }
+      },
+      "base": {
+        "metrics": {
+          "by_language": {
+            "en": {
+              "cases": 48,
+              "exact_matches": 0
+            },
+            "fr": {
+              "cases": 48,
+              "exact_matches": 0
+            }
+          },
+          "cases": 96,
+          "false_receipt_link_rate": 0.0,
+          "false_receipt_links": 0,
+          "gold_missing_receipts": 32,
+          "linkage_exact_match": 0.0,
+          "linkage_exact_matches": 0,
+          "malformed_answers": 96,
+          "wrong_document_id_cases": 0
+        },
+        "prediction_sha256": "071cd935fbd284861733dc66e664713d6e923563abeb6068abf077ef7f345e21",
+        "recomputed_by_language": {
+          "en": {
+            "cases": 48,
+            "false_receipt_link_rate": 0.0,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 16,
+            "linkage_exact_match": 0.0,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 48,
+            "wrong_document_id_cases": 0
+          },
+          "fr": {
+            "cases": 48,
+            "false_receipt_link_rate": 0.0,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 16,
+            "linkage_exact_match": 0.0,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 48,
+            "wrong_document_id_cases": 0
+          }
+        },
+        "secondary_single_json_fence_metrics": {
+          "by_language": {
+            "en": {
+              "cases": 48,
+              "exact_matches": 0
+            },
+            "fr": {
+              "cases": 48,
+              "exact_matches": 20
+            }
+          },
+          "cases": 96,
+          "false_receipt_link_rate": 0.21875,
+          "false_receipt_links": 7,
+          "gold_missing_receipts": 32,
+          "linkage_exact_match": 0.20833333333333334,
+          "linkage_exact_matches": 20,
+          "malformed_answers": 54,
+          "wrong_document_id_cases": 13
+        }
+      }
+    },
+    "split_audit": {
+      "eval_cases_by_layout_language": {
+        "dispatch/en": 24,
+        "dispatch/fr": 24,
+        "grid/en": 24,
+        "grid/fr": 24
+      },
+      "eval_layouts": [
+        "dispatch",
+        "grid"
+      ],
+      "oracle": {
+        "by_language": {
+          "en": {
+            "cases": 48,
+            "exact_matches": 48
+          },
+          "fr": {
+            "cases": 48,
+            "exact_matches": 48
+          }
+        },
+        "cases": 96,
+        "false_receipt_link_rate": 0.0,
+        "false_receipt_links": 0,
+        "gold_missing_receipts": 32,
+        "linkage_exact_match": 1.0,
+        "linkage_exact_matches": 96,
+        "malformed_answers": 0,
+        "wrong_document_id_cases": 0
+      },
+      "train_eval_disjoint": true,
+      "train_layouts": [
+        "cards",
+        "register"
+      ]
+    },
+    "stage_wall_seconds": {
+      "adapter": 99.059,
+      "base": 165.284,
+      "generate": 0.116,
+      "gpu": 0.034,
+      "train": 147.961
+    },
+    "train_count": 384,
+    "train_seed": 42001
+  },
+  "gpu": "NVIDIA H100 80GB HBM3, 81559 MiB, 620.70.06",
+  "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "independent_holdouts": {
+    "explicit_contract": {
+      "archive": "modal-procurement-holdout-linkage-contract-20261202-131927.zip",
+      "archive_sha256": "f864de9a8c108a621fe96858158a5e22dac86040aa48a905d24b6cbc2302c82d",
+      "inputs_and_gold_sha256": {
+        "eval_gold.jsonl": "8db67a683076a35db2363976aa5a2f7d49abaa9d7d373222a62558a90e19b585",
+        "eval_inputs.jsonl": "55cd7e1a983398b4579cd91264f066bb9ca1164faf82df2d907a0cf227468ede"
+      },
+      "oracle_exact_matches": 24,
+      "prompt_condition": "The same English and French records, case IDs and gold were rerun with the same checkpoint and decoding. Each user prompt was prefixed with the bilingual selection rules and bare JSON schema, including verbatim IDs, integer price units, and the distinction between null and zero-quantity receipts.",
+      "results": {
+        "adapter": {
+          "metrics": {
+            "by_language": {
+              "en": {
+                "cases": 12,
+                "exact_matches": 12
+              },
+              "fr": {
+                "cases": 12,
+                "exact_matches": 12
+              }
+            },
+            "cases": 24,
+            "false_receipt_link_rate": 0.0,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 12,
+            "linkage_exact_match": 1.0,
+            "linkage_exact_matches": 24,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 0
+          },
+          "prediction_sha256": "ca438f5c349df36a0a296b938c9673561ada64854f717679ae97d1fb6d4a4ad8",
+          "secondary_single_json_fence_metrics": {
+            "by_language": {
+              "en": {
+                "cases": 12,
+                "exact_matches": 12
+              },
+              "fr": {
+                "cases": 12,
+                "exact_matches": 12
+              }
+            },
+            "cases": 24,
+            "false_receipt_link_rate": 0.0,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 12,
+            "linkage_exact_match": 1.0,
+            "linkage_exact_matches": 24,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 0
+          }
+        },
+        "base": {
+          "metrics": {
+            "by_language": {
+              "en": {
+                "cases": 12,
+                "exact_matches": 0
+              },
+              "fr": {
+                "cases": 12,
+                "exact_matches": 0
+              }
+            },
+            "cases": 24,
+            "false_receipt_link_rate": 0.0,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 12,
+            "linkage_exact_match": 0.0,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 24,
+            "wrong_document_id_cases": 0
+          },
+          "prediction_sha256": "3d2da3afe839fedcac008c2df6d871934ae201e96eb843f2ebcc111bd2b4bcd9",
+          "secondary_single_json_fence_metrics": {
+            "by_language": {
+              "en": {
+                "cases": 12,
+                "exact_matches": 0
+              },
+              "fr": {
+                "cases": 12,
+                "exact_matches": 5
+              }
+            },
+            "cases": 24,
+            "false_receipt_link_rate": 0.25,
+            "false_receipt_links": 3,
+            "gold_missing_receipts": 12,
+            "linkage_exact_match": 0.20833333333333334,
+            "linkage_exact_matches": 5,
+            "malformed_answers": 13,
+            "wrong_document_id_cases": 3
+          }
+        }
+      },
+      "verified_split": "Audited against the trained corpus for disjoint case IDs, normalized prompts, fact fingerprints excluding document IDs, and layout families."
+    },
+    "original": {
+      "archive": "modal-procurement-holdout-linkage-mounted-20261202-131141.zip",
+      "archive_sha256": "7f39fd90f23c93461b49d6fa9ecb63146404d305022d2c780579fdad8fd1d85a",
+      "inputs_and_gold_sha256": {
+        "eval_gold.jsonl": "8db67a683076a35db2363976aa5a2f7d49abaa9d7d373222a62558a90e19b585",
+        "eval_inputs.jsonl": "fd8e7c99a6031894349a56b330ccfd0517f0d72fd6950c5e339fe6360fb3a6b2"
+      },
+      "oracle_exact_matches": 24,
+      "prompt_condition": "The original holdout omitted the exact JSON answer schema. Both sides received the same underspecified prompts.",
+      "results": {
+        "adapter": {
+          "metrics": {
+            "by_language": {
+              "en": {
+                "cases": 12,
+                "exact_matches": 0
+              },
+              "fr": {
+                "cases": 12,
+                "exact_matches": 0
+              }
+            },
+            "cases": 24,
+            "false_receipt_link_rate": 0.0,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 12,
+            "linkage_exact_match": 0.0,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 24,
+            "wrong_document_id_cases": 0
+          },
+          "prediction_sha256": "089e66a076ede7f4a38e276e6660a155b386e036cbf0b93a22d4698b45a50793",
+          "secondary_single_json_fence_metrics": {
+            "by_language": {
+              "en": {
+                "cases": 12,
+                "exact_matches": 0
+              },
+              "fr": {
+                "cases": 12,
+                "exact_matches": 0
+              }
+            },
+            "cases": 24,
+            "false_receipt_link_rate": 0.0,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 12,
+            "linkage_exact_match": 0.0,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 24,
+            "wrong_document_id_cases": 0
+          }
+        },
+        "base": {
+          "metrics": {
+            "by_language": {
+              "en": {
+                "cases": 12,
+                "exact_matches": 0
+              },
+              "fr": {
+                "cases": 12,
+                "exact_matches": 0
+              }
+            },
+            "cases": 24,
+            "false_receipt_link_rate": 0.0,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 12,
+            "linkage_exact_match": 0.0,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 24,
+            "wrong_document_id_cases": 0
+          },
+          "prediction_sha256": "c61baee30e8fc1ff031bd4dc8fa0e2775c65ff4de708202b0a5940c344a86e71",
+          "secondary_single_json_fence_metrics": {
+            "by_language": {
+              "en": {
+                "cases": 12,
+                "exact_matches": 0
+              },
+              "fr": {
+                "cases": 12,
+                "exact_matches": 0
+              }
+            },
+            "cases": 24,
+            "false_receipt_link_rate": 0.0,
+            "false_receipt_links": 0,
+            "gold_missing_receipts": 12,
+            "linkage_exact_match": 0.0,
+            "linkage_exact_matches": 0,
+            "malformed_answers": 24,
+            "wrong_document_id_cases": 0
+          }
+        }
+      },
+      "verified_split": "Audited against the trained corpus for disjoint case IDs, normalized prompts, fact fingerprints excluding document IDs, and layout families."
+    }
+  },
+  "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "model_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+  "optimizer_steps": 64,
+  "primary_scoring": "Strict joint exact match of bare JSON. Any malformed output counts as an exact miss.",
+  "secondary_scoring": "Exploratory. For both models, extract a single closed Markdown block labelled json when exactly two fence markers appear, even with surrounding prose. Apply the same strict typed scorer to the extracted text. JSON values and schema are unaltered.",
+  "source_commit": "e5a2457d718c30e23bff50a3c4458b6debe24309",
+  "source_sha256": {
+    "evaluate.py": "039309600113d833d1be8eaabbacfb947d7e582ae5b0099cff8d9a5dab3e2ef4",
+    "generate.py": "9993062f14be77b3b6ffc950a38105f49220bcbe93584457c5eaea2767d0f423",
+    "ministral-lora.yaml": "b31b42ce79c86b6eaf3983abc65f3e0983cdf3aecca22f7fb26785b64a4fea43",
+    "score.py": "0b335686b8d47609aba7281c4c3fe5a8565b39f72de384d8b0449ee1b86526a7"
+  },
+  "trainer_seed": 42
+}

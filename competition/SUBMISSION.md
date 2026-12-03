@@ -5,41 +5,51 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+Track `ft-mistral` using `mistralai/Ministral-3-8B-Instruct-2512-BF16`. Team lead @Anandb71.
+
+- Branch of the public fork that holds the final code: <!-- pending publication approval -->
+
+[Release evidence and reproduction](linkage/RELEASE.md)
 
 ## What changed and why
 
 <!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+
+The model links a target invoice to its order and receipt among same-supplier documents in English and French. It returns document IDs, integer quantities and prices in cents, with a null receipt when no matching document exists. The 64-step LoRA uses Halo's completion-only training. Generated evaluation uses layouts held out from training.
 
 ## Result
 
 <!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
 count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
 
+On one RTX PRO 6000, joint exact match rose from **64/288 to 276/288** when both models received the same allowance for one JSON code fence. False receipt links fell from **24/96 to 9/96**. The strict score rose from **0/288 to 276/288** using the original H100-trained checkpoint. The base returned 288 malformed replies under the strict parser, and the adapter returned zero. The adapter scored 136/144 in English and 140/144 in French. [Audited RTX proof](linkage/results/linkage64-rtx-primary-audited.json)
+
+| Fresh seed | Base | Adapter |
+| --- | ---: | ---: |
+| `73121` | 0/96 | 91/96 |
+| `73127` | 0/96 | 91/96 |
+| `73139` | 0/96 | 94/96 |
+
+The historical H100 comparison scored 0/288 to 274/288 strict and 68/288 to 274/288 under the same fence rule. The rejected RTX hard-negative experiment tested a separate adapter. [H100 audit](linkage/results/linkage64-multiseed-audited.json) · [Hard-negative audit](linkage/results/linkage64-rtx-hard-negatives-audited.json)
+
 ## How to reproduce
 
-```bash
-# the one command from run.command in submission.yaml
-```
+Use the anonymous stock training command in the [manifest](submission.yaml) from either clean checkout. It verifies the pinned dataset, recipe and trainer bytes. A timed anonymous run is pending. To reproduce the recorded scores, run the manifest’s three-seed evaluation command once per arm on an RTX PRO 6000 with Halo Blackwell 1.3.0. Set `LINKAGE_ADAPTER_DIR` to the selected local adapter for the trained arm and leave it unset for the base. Use fresh writable `LINKAGE_SCRATCH` for each arm. Both arms save raw replies before scoring.
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+## Platforms used
+
+AWS EC2 hosted the RTX evaluation without training updates. Modal hosted training of the selected checkpoint and the historical H100 evaluation. [RTX evidence](linkage/results/linkage64-rtx-primary-audited.json) · [H100 training proof](linkage/results/linkage64-cold-training.json)
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+The recipe uses Halo SFT and the pinned Ministral checkpoint. [Ministral model revision](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-BF16/commit/fb3313d27dd71163eb24636a1845883489b542f2)
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+All records are synthetic single-line text. The three measured pairs share one checkpoint. Bare JSON compliance contributes to the strict gain, and false links remain an operational limitation.
 
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @Anandb71, 2026-12-02

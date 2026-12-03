@@ -1,0 +1,44 @@
+{
+  "archive": "modal-procurement-pilot-linkage64-cold-capped-20261202-140753.zip",
+  "archive_sha256": "0adb2346a36590760503857e7e5f3873e6e15e9ee74db22cf0fadbcd89eeae22",
+  "cold_generation_and_training_seconds": 342.07,
+  "command": "python competition/linkage/generate.py /mnt/halo-procurement --train-count 384 --eval-count 96 --train-seed 42001 --eval-seed 73111 && python scripts/training/sft.py competition/linkage/ministral-lora.yaml --max_steps=64 --save_steps=64 --warmup_steps=5 --attn_implementation=sdpa",
+  "model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "model_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+  "provenance": {
+    "completed": [
+      "gpu",
+      "cold-train"
+    ],
+    "dataset_sha256": {
+      "eval_gold.jsonl": "8002a051a7d3ae9e6d9a6f702f7983b1e23baebb578e5e5aa33225baae38b383",
+      "eval_inputs.jsonl": "d89ef618e14aa4987bd2e56b1d8e62e127cbee3e18081692d0a23758e993a638",
+      "train.jsonl": "5c4b83a3235f68f098874988fe6b94919319267a1afecd14e45c29f40bfee5a6"
+    },
+    "eval_count": 96,
+    "eval_seed": 73111,
+    "gpu": "NVIDIA H100 80GB HBM3, 81559 MiB, 620.70.06",
+    "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "optimizer_steps": 64,
+    "source_commit": "e5a2457d718c30e23bff50a3c4458b6debe24309",
+    "source_sha256": {
+      "evaluate.py": "039309600113d833d1be8eaabbacfb947d7e582ae5b0099cff8d9a5dab3e2ef4",
+      "generate.py": "9993062f14be77b3b6ffc950a38105f49220bcbe93584457c5eaea2767d0f423",
+      "ministral-lora.yaml": "b31b42ce79c86b6eaf3983abc65f3e0983cdf3aecca22f7fb26785b64a4fea43",
+      "score.py": "0b335686b8d47609aba7281c4c3fe5a8565b39f72de384d8b0449ee1b86526a7"
+    },
+    "stage_wall_seconds": {
+      "cold-train": 342.07,
+      "gpu": 0.035
+    },
+    "task": "linkage",
+    "train_count": 384,
+    "train_seed": 42001,
+    "training_only": true,
+    "training_profile": "control"
+  },
+  "sanitized_log_sha256": {
+    "cold-train.log": "12de3930044cdd3fa313fc786565b92ef62cf97a890d5d4c619d20dda54506fd",
+    "gpu.log": "ae46120ee6fe63ed62c04afe5404d9ef632e9ac2902e0576dc088a8ef14ae964"
+  }
+}

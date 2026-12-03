@@ -1,0 +1,39 @@
+# One-H100 text-only sample path through the full Ministral 3 composite.
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+model_revision: fb3313d27dd71163eb24636a1845883489b542f2
+use_liger_kernel: false
+
+dataset:
+  - /mnt/halo-procurement/train.jsonl
+conversation_field: messages
+assistant_message_template: "[/INST]"
+train_on_completions_only: true
+test_size: 0.05
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+max_length: 1024
+packing: false
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+max_steps: 64
+learning_rate: 1.0e-4
+warmup_steps: 5
+seed: 42
+dataset_num_proc: 1
+dataloader_num_workers: 0
+
+output_dir: /mnt/halo-procurement/checkpoints
+eval_strategy: "no"
+save_strategy: steps
+save_steps: 64
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+report_to: none

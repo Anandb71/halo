@@ -1,0 +1,42 @@
+{
+  "archive": "modal-procurement-multiseed-linkage-validation-20261202-141529.zip",
+  "archive_sha256": "371c6a58f60b94b05eba6e05eb5fe475d3b4f38eea5b8bed890796628b9ef266",
+  "audit_implementation_sha256": {
+    "audit-ministral-linkage-multiseed.py": "45b571ab72a39c944e51bd8cc5c5882938ab464ac67ff518e0a072707f815ea8",
+    "audit-ministral-linkage-pilot.py": "d1e1e1662a147efe514bf714c6f35f268c46b3de6dea3d6d87a2296d74dc95e3",
+    "score-ministral-linkage-holdout.py": "76b31ec6ade18e831bc801bf02fee42bbf16351a59fd512178aa3a761edfc33b"
+  },
+  "audit_output_sha256": "ecef30113f127694fa8aa51d7e1b945ae80bc024d253051fb4da17eff78a23b1",
+  "audit_record_file": "linkage64-multiseed-audited.json",
+  "audit_record_file_sha256": "3c5e329204e9e3e76062f5dd2270672ef42f0826a75a74cfb46b159feb873c31",
+  "gpu": "NVIDIA H100 80GB HBM3, 81559 MiB, 620.70.06",
+  "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "observed_run_events": [
+    "base_evaluation_started",
+    "adapter_evaluation_started",
+    "validation_archive_saved",
+    "worker_app_completed"
+  ],
+  "seed_protocol": {
+    "attention": "sdpa",
+    "batch_size": 4,
+    "cases_per_seed": 96,
+    "decoding": "greedy",
+    "device": "cuda",
+    "max_new_tokens": 192,
+    "precision": "bf16",
+    "prompt_contract": "pinned generator JSON schema",
+    "seeds": [
+      73121,
+      73127,
+      73139
+    ]
+  },
+  "selected_adapter_sha256": {
+    "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+    "adapter_model.safetensors": "4046f46d7fd84f399001310be5f3ce9c57869b8fec80acc5f4ef564419136ce7"
+  },
+  "selected_pilot_archive_sha256": "1e5afe0a494ed9eb69991e5de4b386489fd6d221e5f332fca83eabea6d52eb76",
+  "source_commit": "e5a2457d718c30e23bff50a3c4458b6debe24309",
+  "worker_wall_seconds": 684.296
+}

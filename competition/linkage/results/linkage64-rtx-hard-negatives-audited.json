@@ -1,0 +1,295 @@
+{
+  "archive": "halo-ministralhardnegativesnative-g7e-smoke-20261203-074627.zip",
+  "audit": "Physical-host receipt and both archives checked. Regenerated split hashes and rescored all 768 raw replies with the canonical scorer, then independently recomputed coverage, joint exact, malformed, false links and exact present receipt counts.",
+  "base_model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "base_model_revision": "fb3313d27dd71163eb24636a1845883489b542f2",
+  "before_archive_seconds": 1071.524,
+  "candidate_training_rows": 384,
+  "counterfactual_training_pairs": 48,
+  "decision": "retain_h100_trained_incumbent",
+  "evaluation_sha256": {
+    "seed-73121/eval_gold.jsonl": "c7dfa25fa2b68b224b23f23640aecfc66687209fcdb333ef6aca23aa4f86a597",
+    "seed-73121/eval_inputs.jsonl": "e3650fa5aae4ca8b4cabb68f5b88eb3c59908811c8ae87610a9c716d21d44a4f",
+    "seed-73127/eval_gold.jsonl": "6630b89b78de4b2b9eb0f0ef4ab174103e92b3044fcbdf894ee3ed9934a8bf7b",
+    "seed-73127/eval_inputs.jsonl": "ceb94f2c24284ee2fb8fc37127ff120743ae33995f541f1cae886b37f53f5436",
+    "seed-73139/eval_gold.jsonl": "dc328a972166fa3db2213aa6975f15918b0c5f2d1a7f471bfa65d518620336ae",
+    "seed-73139/eval_inputs.jsonl": "1ae3d546bb0eac6b4b578d3560e7d032050a898e5c20ade503c3b5dc1790cf40",
+    "stress/eval_gold.jsonl": "a9634170ea774e71237372d42776194de6ddaef826793a68c918f536ed71e862",
+    "stress/eval_inputs.jsonl": "7676d4b7460de4b97ddd96c02588d926503a5ddc2ec6f1022c9bfe75456e0a41"
+  },
+  "hardware": {
+    "capability": [
+      12,
+      0
+    ],
+    "cuda": "13.0",
+    "memory_bytes": 102038896640,
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "native_bf16_sdpa_and_fused_adamw": true,
+    "torch": "2.11.0+cu130"
+  },
+  "historical_h100_incumbent": {
+    "cases": 288,
+    "false_receipt_links": 10,
+    "frozen_joint_exact": 274,
+    "missing_receipts": 96
+  },
+  "inner_archive_sha256": "af671aaa4ecf2726d5c6f4bdae687d5491586ef5c31a7439a8cdcf7ece9cd98f",
+  "linkage_eval_commit": "70a5c0efd28e55b9e9386b35ecd4d1277bf75edb",
+  "matched_rtx_run": {
+    "candidate_selection_threshold": {
+      "max_false_receipt_links_exclusive": 10,
+      "min_joint_exact": 274
+    },
+    "fewer_false_receipt_links_threshold_met": true,
+    "frozen_cases": 288,
+    "frozen_seeds": [
+      73121,
+      73127,
+      73139
+    ],
+    "joint_exact_threshold_met": false,
+    "preregistered_criterion_met": false,
+    "sides": {
+      "candidate": {
+        "by_split": {
+          "seed-73121": {
+            "cases": 96,
+            "exact_present_receipts": 59,
+            "false_receipt_links": 1,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 81,
+            "malformed_answers": 2,
+            "present_receipts": 64
+          },
+          "seed-73127": {
+            "cases": 96,
+            "exact_present_receipts": 61,
+            "false_receipt_links": 1,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 80,
+            "malformed_answers": 1,
+            "present_receipts": 64
+          },
+          "seed-73139": {
+            "cases": 96,
+            "exact_present_receipts": 60,
+            "false_receipt_links": 2,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 81,
+            "malformed_answers": 1,
+            "present_receipts": 64
+          },
+          "stress": {
+            "cases": 96,
+            "exact_present_receipts": 43,
+            "false_receipt_links": 5,
+            "gold_missing_receipts": 48,
+            "linkage_exact_matches": 74,
+            "malformed_answers": 2,
+            "paired_by_contrast": {
+              "wrong_item": {
+                "both_joint_exact": 15,
+                "both_receipts_exact": 18,
+                "pairs": 24
+              },
+              "wrong_order": {
+                "both_joint_exact": 17,
+                "both_receipts_exact": 20,
+                "pairs": 24
+              }
+            },
+            "present_receipts": 48
+          }
+        },
+        "checkpoint_sha256": {
+          "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+          "adapter_model.safetensors": "69df14f67e29121fb054496b07037e3be9d097095842e4876a6bf9402a1f68c2"
+        },
+        "frozen": {
+          "receipt_states": {
+            "missing_cases": 96,
+            "missing_malformed": 0,
+            "missing_receipt_exact": 92,
+            "missing_valid_false_link": 4,
+            "positive_cases": 96,
+            "positive_false_no_match": 1,
+            "positive_malformed": 4,
+            "positive_receipt_exact": 85,
+            "zero_cases": 96,
+            "zero_false_no_match": 1,
+            "zero_malformed": 0,
+            "zero_receipt_exact": 95
+          },
+          "strict_counts": {
+            "cases": 288,
+            "false_receipt_links": 4,
+            "gold_missing_receipts": 96,
+            "linkage_exact_matches": 242,
+            "malformed_answers": 4,
+            "wrong_document_id_cases": 9
+          },
+          "true_receipt_exact": 180,
+          "true_receipts": 192
+        },
+        "stress": {
+          "receipt_states": {
+            "missing_cases": 48,
+            "missing_malformed": 0,
+            "missing_receipt_exact": 43,
+            "missing_valid_false_link": 5,
+            "positive_cases": 24,
+            "positive_false_no_match": 2,
+            "positive_malformed": 2,
+            "positive_receipt_exact": 20,
+            "zero_cases": 24,
+            "zero_false_no_match": 0,
+            "zero_malformed": 0,
+            "zero_receipt_exact": 23
+          },
+          "strict_counts": {
+            "cases": 96,
+            "false_receipt_links": 5,
+            "gold_missing_receipts": 48,
+            "linkage_exact_matches": 74,
+            "malformed_answers": 2,
+            "wrong_document_id_cases": 6
+          },
+          "true_receipt_exact": 43,
+          "true_receipts": 48
+        }
+      },
+      "incumbent": {
+        "by_split": {
+          "seed-73121": {
+            "cases": 96,
+            "exact_present_receipts": 64,
+            "false_receipt_links": 4,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 91,
+            "malformed_answers": 0,
+            "present_receipts": 64
+          },
+          "seed-73127": {
+            "cases": 96,
+            "exact_present_receipts": 63,
+            "false_receipt_links": 3,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 91,
+            "malformed_answers": 0,
+            "present_receipts": 64
+          },
+          "seed-73139": {
+            "cases": 96,
+            "exact_present_receipts": 64,
+            "false_receipt_links": 2,
+            "gold_missing_receipts": 32,
+            "linkage_exact_matches": 94,
+            "malformed_answers": 0,
+            "present_receipts": 64
+          },
+          "stress": {
+            "cases": 96,
+            "exact_present_receipts": 48,
+            "false_receipt_links": 16,
+            "gold_missing_receipts": 48,
+            "linkage_exact_matches": 79,
+            "malformed_answers": 0,
+            "paired_by_contrast": {
+              "wrong_item": {
+                "both_joint_exact": 13,
+                "both_receipts_exact": 13,
+                "pairs": 24
+              },
+              "wrong_order": {
+                "both_joint_exact": 19,
+                "both_receipts_exact": 19,
+                "pairs": 24
+              }
+            },
+            "present_receipts": 48
+          }
+        },
+        "checkpoint_sha256": {
+          "adapter_config.json": "0e6b9c2ba1a5e1d4129d16a9b993e3133cf9908344fb6d946a13a59c789d9eb8",
+          "adapter_model.safetensors": "4046f46d7fd84f399001310be5f3ce9c57869b8fec80acc5f4ef564419136ce7"
+        },
+        "frozen": {
+          "receipt_states": {
+            "missing_cases": 96,
+            "missing_malformed": 0,
+            "missing_receipt_exact": 87,
+            "missing_valid_false_link": 9,
+            "positive_cases": 96,
+            "positive_false_no_match": 0,
+            "positive_malformed": 0,
+            "positive_receipt_exact": 95,
+            "zero_cases": 96,
+            "zero_false_no_match": 0,
+            "zero_malformed": 0,
+            "zero_receipt_exact": 96
+          },
+          "strict_counts": {
+            "cases": 288,
+            "false_receipt_links": 9,
+            "gold_missing_receipts": 96,
+            "linkage_exact_matches": 276,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 10
+          },
+          "true_receipt_exact": 191,
+          "true_receipts": 192
+        },
+        "stress": {
+          "receipt_states": {
+            "missing_cases": 48,
+            "missing_malformed": 0,
+            "missing_receipt_exact": 32,
+            "missing_valid_false_link": 16,
+            "positive_cases": 24,
+            "positive_false_no_match": 0,
+            "positive_malformed": 0,
+            "positive_receipt_exact": 24,
+            "zero_cases": 24,
+            "zero_false_no_match": 0,
+            "zero_malformed": 0,
+            "zero_receipt_exact": 24
+          },
+          "strict_counts": {
+            "cases": 96,
+            "false_receipt_links": 16,
+            "gold_missing_receipts": 48,
+            "linkage_exact_matches": 79,
+            "malformed_answers": 0,
+            "wrong_document_id_cases": 16
+          },
+          "true_receipt_exact": 48,
+          "true_receipts": 48
+        }
+      }
+    },
+    "stress_cases": 96,
+    "stress_seed": 76579,
+    "uses_archived_inference": false
+  },
+  "optimizer_steps": 64,
+  "receipt": {
+    "archive_bytes": 70465432,
+    "archive_sha256": "c48eede4b1c7a2d646b621576123f55e7fc503c08f4dd6fc33ac6a9a06d7b7d2",
+    "image_digest": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
+    "instance_type": "g7e.2xlarge",
+    "plan_sha256": "b91120d20460d320dd33bd28a76b80b52e2cf7474f393987d6930f1c91d5d237",
+    "profile": "rtx6000",
+    "source_archive_sha256": "e193cba109c87e09c17f4bb7bc03bd80f86676df2960c6e2440eba18a5afcc4e"
+  },
+  "retained_original_training_rows": 288,
+  "stage_seconds": {
+    "candidate": 320.943,
+    "compare": 0.264,
+    "incumbent": 309.672,
+    "train": 432.304
+  },
+  "stock_halo_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "study": "ministral-linkage-hard-negatives",
+  "training_sha256": "2569ca79a1ef160d5d7cb10d55780fa785fe1e8d0b42d001d2590a1961e0357c"
+}
