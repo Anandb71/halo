@@ -1,0 +1,124 @@
+{
+  "adapter_sha256": {
+    "adapter_config.json": "34f41b50bc44929d629208eb6104b5ad982463f37c622c0c48a0eb13682f9c56",
+    "adapter_model.safetensors": "50e674b8757bcf276a9e012c05a52bb7646b0370aa8dd2594f81d0b22909b30d"
+  },
+  "adapter_training_source_commit": "cc5b6859b81303c15bea6e11808575ec75774b19",
+  "archive_sha256": "81f8274fe5d90a74ed19c88e358c03a51b7d218ba527be56cc61eb6b6e9be0bd",
+  "case_count_per_stratum": {
+    "comparable_3_to_5": 48,
+    "held_aside_6": 48
+  },
+  "corpus_sha256": {
+    "eval_gold.jsonl": "38a8d99a39044d594ebb4fd3b76e9c43b2bb63beb147d77d6767ffe63ecaf332",
+    "eval_inputs.jsonl": "7e3e821fe591ce52abc9dfd86e753d19e32192504839d30de0941dda3e4b839f",
+    "manifest.json": "16d66b6607e78710f2694cbe4bda47f2e1f40dc8d0b65cedb1e9dfab5a5caded",
+    "train.jsonl": "91e9a2f4eaa6f632327a2a60858daaac23bd7c05be13b7c200630d18b6f6b17f"
+  },
+  "decoding": {
+    "attention": "sdpa",
+    "batch_size": 1,
+    "greedy": true,
+    "max_length": 512,
+    "max_new_tokens": 8,
+    "precision": "bf16",
+    "trust_remote_code": false
+  },
+  "evaluation_only": true,
+  "evaluation_runner_sha256": "867c10328e2c41e2727a32b48fd37ef269a7d560f3c777ffafa9936fd041b975",
+  "hardware": "RTX 6000 PRO",
+  "image": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
+  "instance_type": "g7e.2xlarge",
+  "measurement": "sealed_fresh_synthetic_holdout_native_bf16",
+  "model": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+  "new_training_updates": 0,
+  "paired_strict_transitions": {
+    "all": {
+      "adapter_only": 38,
+      "base_only": 2,
+      "both_exact": 16,
+      "neither": 40
+    },
+    "comparable_3_to_5": {
+      "adapter_only": 23,
+      "base_only": 2,
+      "both_exact": 12,
+      "neither": 11
+    },
+    "held_aside_6": {
+      "adapter_only": 15,
+      "base_only": 0,
+      "both_exact": 4,
+      "neither": 29
+    }
+  },
+  "raw_prediction_sha256": {
+    "adapter": "d96a77ca57b6ed7abbf04386d78ba9dc1f8ede97475a86f2b1e2d3c2f854f646",
+    "base": "2f940c1b082b9b5b54a47d2905003235013b4e769aae023d5facaf74ab50dba3"
+  },
+  "revision": "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+  "scope": "Both arms scored the same sealed synthetic corpus from the measured retention checkpoint. The corpus uses the same generator family and was checked for overlap before inference.",
+  "scores": {
+    "adapter": {
+      "all": {
+        "cases": 96,
+        "exact": 54,
+        "exact_masks": 53,
+        "invalid_masks": 12,
+        "missed_conflict": 3,
+        "out_of_scope_masks": 18
+      },
+      "comparable_3_to_5": {
+        "cases": 48,
+        "exact": 35,
+        "exact_masks": 35,
+        "invalid_masks": 1,
+        "missed_conflict": 1,
+        "out_of_scope_masks": 5
+      },
+      "held_aside_6": {
+        "cases": 48,
+        "exact": 19,
+        "exact_masks": 18,
+        "invalid_masks": 11,
+        "missed_conflict": 2,
+        "out_of_scope_masks": 13
+      }
+    },
+    "base": {
+      "all": {
+        "cases": 96,
+        "exact": 18,
+        "exact_masks": 18,
+        "invalid_masks": 17,
+        "missed_conflict": 2,
+        "out_of_scope_masks": 46
+      },
+      "comparable_3_to_5": {
+        "cases": 48,
+        "exact": 14,
+        "exact_masks": 14,
+        "invalid_masks": 1,
+        "missed_conflict": 1,
+        "out_of_scope_masks": 23
+      },
+      "held_aside_6": {
+        "cases": 48,
+        "exact": 4,
+        "exact_masks": 4,
+        "invalid_masks": 16,
+        "missed_conflict": 1,
+        "out_of_scope_masks": 23
+      }
+    }
+  },
+  "seal_sha256": "3d4901c1f9a749c24919482c1041917a4ffa2726e2d5456f91daaa1b6663dc71",
+  "seconds": {
+    "adapter": 24.344,
+    "base": 31.775
+  },
+  "seed": 407119,
+  "source_archive_sha256": "aae0a19439edeedf823117b66e9290e00c2a81d4c2d0a84566f50d9cef9b3686",
+  "stock_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "wall_seconds": 131.46
+}

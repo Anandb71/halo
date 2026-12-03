@@ -26,6 +26,10 @@ The stock trainer receives the evidence recipe with 120 optimizer updates and a 
 
 The [stock training command](stock_retrain.sh) can run from the unmodified Halo base checkout when its shell body is passed inline. Set `HALO_NANO_DATASET_REPO` and `HALO_NANO_DATASET_COMMIT` to the public dataset and its exact 40-character commit. The command downloads `train.jsonl` and `halo-sft.yaml` anonymously, verifies the archived hashes, sets the local input and output paths, and calls the stock SFT entry point. The direct download-and-train command passed offline staging and stock config checks. Its complete cold wall time is pending a live run with the published dataset.
 
+## Fresh native holdout
+
+One RTX PRO 6000 evaluated the same saved checkpoint on 96 fresh synthetic cases at sealed seed `407119`. Exact reconciliation improved from **14/48 to 35/48** on the prespecified three-to-five-reading cases and from **4/48 to 19/48** on the six-reading stress cases. Across all 96 cases, 38 improved and two regressed. Missed conflicts rose from two to three across 16 true conflicts. The separate BF16 evaluation took 131.460 seconds and performed zero training updates. [Holdout results and fingerprints](results/nano-holdout407119-rtx6000.json)
+
 ## Evaluate an existing model
 
 From the checkout root in the stock Halo image, use a new scratch directory for each side.

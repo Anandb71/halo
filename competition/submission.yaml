@@ -175,7 +175,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/meters/results/nano-retention-rtx6000.json"]
+artifacts: ["competition/meters/results/nano-retention-rtx6000.json", "competition/meters/results/nano-holdout407119-rtx6000.json"]
 agents:
   - {name: "Codex", model: "GPT-6"}
 notes: >-
