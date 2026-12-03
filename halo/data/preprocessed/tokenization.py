@@ -165,6 +165,7 @@ def _row_processor(
     *,
     batched: bool,
     drop_rejected: bool,
+    include_attention_mask: bool,
 ) -> Callable:
     """A packed raw-text artifact leaves the overflow to the strategy."""
     if config.mode == "text":
@@ -176,6 +177,7 @@ def _row_processor(
             truncate=not config.pack_sequences,
             batched=batched,
             drop_rejected=drop_rejected,
+            include_attention_mask=include_attention_mask,
         )
     return build_chat_row_processor(
         tokenizer=tokenizer,
@@ -234,8 +236,13 @@ def tokenize_dataset(
     split_name: str = "train",
     *,
     eos_token_ids: frozenset[int] | None = None,
+    for_packing: bool = False,
 ) -> Dataset:
-    """Input_ids and attention_mask, plus labels under ``train_on_completions_only``; resolves unset terminators.
+    """Input IDs and masks, plus completion-only labels when requested; resolves unset terminators.
+
+    ``for_packing`` lets the internal raw-text bake skip masks that the packer would discard. Direct callers get
+    both token columns by default.
+
     Refuses ``reasoning_effort_field`` under a template that renders no level, as run setup does, since a run training
     the baked rows renders none of them."""
     reject_unrendered_reasoning_effort(tokenizer, config.reasoning_effort_field)
@@ -262,6 +269,7 @@ def tokenize_dataset(
         and max(tokenizer.get_vocab().values(), default=0) < 2**31
         and (tokenizer.eos_token_id is None or tokenizer.eos_token_id < 2**31)
     )
+    include_attention_mask = not (for_packing and drop_rejected and not config.train_on_completions_only)
     map_kwargs: dict[str, Any] = {"batched": True, "batch_size": _TEXT_TOKENIZATION_BATCH_ROWS} if batched else {}
     cache_key_extras: dict[str, Any] = {}
     if config.mode == "text":
@@ -272,12 +280,22 @@ def tokenize_dataset(
             "append_eos": config.append_eos,
         }
     if drop_rejected:
-        map_kwargs["features"] = _TEXT_TOKENIZATION_FEATURES
-        cache_key_extras["features"] = _TEXT_TOKENIZATION_FEATURES.to_dict()
+        features = (
+            _TEXT_TOKENIZATION_FEATURES if include_attention_mask else Features({"input_ids": List(Value("int32"))})
+        )
+        map_kwargs["features"] = features
+        cache_key_extras["features"] = features.to_dict()
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
     tokenized = coordinated_map(
         dataset,
-        _row_processor(config, tokenizer, eos_token_ids, batched=batched, drop_rejected=drop_rejected),
+        _row_processor(
+            config,
+            tokenizer,
+            eos_token_ids,
+            batched=batched,
+            drop_rejected=drop_rejected,
+            include_attention_mask=include_attention_mask,
+        ),
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.

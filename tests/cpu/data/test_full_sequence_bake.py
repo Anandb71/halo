@@ -5,12 +5,16 @@ derives both from ``input_ids``. Each collator batches the lean rows as it batch
 import pytest
 import torch
 from datasets import Dataset
+from tokenizers import Tokenizer, models, pre_tokenizers
+from transformers import PreTrainedTokenizerFast
 from trl.trainer.sft_trainer import DataCollatorForLanguageModeling as TRLDataCollatorForLanguageModeling
 
 from halo.data.collators.packing import DataCollatorWithFlattening, DataCollatorWithPacking
 from halo.data.collators.padded import DataCollatorForCausalLMWithPadding
+from halo.data.pipeline.coordinated_map import coordinated_pack
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.preparation import preprocess_dataset
+from halo.data.preprocessed.tokenization import tokenize_dataset
 from tests.common.tokenizers import load_cached_tokenizer
 
 MODEL = "Qwen/Qwen3-0.6B"
@@ -91,6 +95,63 @@ def test_packed_rows_batch_alike_with_and_without_the_copy(tmp_path, monkeypatch
         collator = DataCollatorWithPacking(tokenizer, emit_varlen_always=flatten)
         collator.flatten_to_single_row = flatten
         _assert_same_batches(collator, rows)
+
+
+@pytest.fixture
+def word_level_tokenizer():
+    known_tokens = ("[UNK]", "a", "b", "c", "d", "e", "f", "g", "[EOS]")
+    vocabulary = {token: index for index, token in enumerate(known_tokens)}
+    backend = Tokenizer(models.WordLevel(vocabulary, unk_token="[UNK]"))
+    backend.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
+    return PreTrainedTokenizerFast(tokenizer_object=backend, eos_token="[EOS]")
+
+
+def test_packed_text_only_bake_matches_masked_input_and_keeps_distinct_caches(
+    tmp_path, monkeypatch, word_level_tokenizer
+):
+    dataset = Dataset.from_dict({"text": [None, "", None, "", None, "a", " \t", "b c", "d", "e f g"]})
+    config = PreprocessingConfig(
+        model_name_or_path="fake/model", mode="text", max_length=5, pack_sequences=True, append_eos=True, num_proc=2
+    )
+    expected_ids = [[1, 8], [8], [2, 3, 8], [4, 8], [5, 6, 7, 8]]
+
+    for packing_first in (False, True):
+        monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / f"cache-{packing_first}"))
+        if packing_first:
+            lean = tokenize_dataset(dataset, word_level_tokenizer, config, for_packing=True)
+            masked = tokenize_dataset(dataset, word_level_tokenizer, config)
+        else:
+            masked = tokenize_dataset(dataset, word_level_tokenizer, config)
+            lean = tokenize_dataset(dataset, word_level_tokenizer, config, for_packing=True)
+
+        assert lean.column_names == ["input_ids"]
+        assert masked.column_names == ["input_ids", "attention_mask"]
+        assert lean.features["input_ids"] == masked.features["input_ids"]
+        assert list(lean["input_ids"]) == list(masked["input_ids"]) == expected_ids
+        assert list(masked["attention_mask"]) == [[1] * len(ids) for ids in expected_ids]
+        masked_cache = {file["filename"] for file in masked.cache_files}
+        lean_cache = {file["filename"] for file in lean.cache_files}
+        assert masked_cache and lean_cache and masked_cache.isdisjoint(lean_cache)
+
+        packed_masked = coordinated_pack(masked, config.max_length, config.packing_strategy, num_proc=config.num_proc)
+        packed_lean = preprocess_dataset(dataset, word_level_tokenizer, config)["train"]
+        assert packed_lean.column_names == ["input_ids", "seq_lengths"]
+        assert packed_lean.features == packed_masked.features
+        assert list(packed_lean) == list(packed_masked)
+        assert any(len(row["seq_lengths"]) > 1 for row in packed_lean)
+
+
+def test_packed_text_only_bake_rejects_wholly_empty_output(tmp_path, monkeypatch, word_level_tokenizer):
+    monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / "cache"))
+    dataset = Dataset.from_dict({"text": [None, "", " ", "\t"]})
+    config = PreprocessingConfig(
+        model_name_or_path="fake/model", mode="text", max_length=5, pack_sequences=True, append_eos=False, num_proc=2
+    )
+
+    with pytest.raises(ValueError, match="Every example in the 'train' split was dropped during tokenization"):
+        tokenize_dataset(dataset, word_level_tokenizer, config)
+    with pytest.raises(ValueError, match="Every example in the 'train' split was dropped during tokenization"):
+        preprocess_dataset(dataset, word_level_tokenizer, config)
 
 
 def test_unpacked_rows_batch_alike_with_and_without_the_copy(tmp_path, monkeypatch, tokenizer):

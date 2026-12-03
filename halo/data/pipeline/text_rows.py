@@ -191,18 +191,26 @@ def build_text_row_processor(
     *,
     batched: bool = False,
     drop_rejected: bool = False,
+    include_attention_mask: bool = True,
 ) -> Callable[[dict[str, Any]], dict[str, Any]]:
     """Encode raw-text documents singly or in batches, with a trailing EOS and a typed rejection for empty text.
     ``truncate=False`` leaves overflow to the packing strategy. A batch may omit rejected rows when its Arrow
-    features are declared, including when the entire batch is rejected."""
+    features are declared, including when the entire batch is rejected. A caller about to pack those rows may
+    omit their all-ones masks."""
+    if not include_attention_mask and not (batched and drop_rejected):
+        raise ValueError("Mask-free text tokenization requires batches that drop rejected rows.")
     eos_id = tokenizer.eos_token_id if append_eos else None
     cap = max_length - int(eos_id is not None)
 
-    def format_tokens(ids: list[int]) -> dict[str, list[int]]:
+    def format_ids(ids: list[int]) -> list[int]:
         if truncate and len(ids) > cap:
             ids = ids[:cap]
         if eos_id is not None:
             ids = ids + [eos_id]
+        return ids
+
+    def format_tokens(ids: list[int]) -> dict[str, list[int]]:
+        ids = format_ids(ids)
         return {"input_ids": ids, "attention_mask": [1] * len(ids)}
 
     def process_row(row: dict[str, Any]) -> dict[str, Any]:
@@ -219,6 +227,8 @@ def build_text_row_processor(
         encodings = _encode_text_batch(tokenizer, documents)
         if len(encodings) != len(documents):
             raise ValueError("The raw-text tokenizer returned a different number of encodings than documents.")
+        if not include_attention_mask:
+            return {"input_ids": [ids for ids in map(format_ids, encodings) if ids]}
         encoded_rows = map(format_tokens, encodings)
         if drop_rejected:
             # Every emitted mask is all ones. Empty ids are the only remaining rejection after selecting documents.
