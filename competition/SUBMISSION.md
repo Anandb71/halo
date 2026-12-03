@@ -9,9 +9,9 @@ update this file in the same commit as the manifest, and state no number here th
 - Model `thinkingmachines/Inkling-2-Small`
 - Category `data-processing`
 - Reference row `inkling2-small-data-processing-cpu16`
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Best-use tracks: none
 - Team lead: @Anandb71
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Branch of the public fork that holds the final code: [opt-inkling-cpu16](https://github.com/Anandb71/halo/tree/opt-inkling-cpu16)
 
 ## What changed and why
 
