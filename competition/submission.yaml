@@ -162,7 +162,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: ["competition/results/inkling-cpu16-rtx6000/result.json", "competition/results/inkling-cpu16-rtx6000/result.yaml", "competition/results/inkling-cpu16-rtx6000/handoff.json", "competition/results/inkling-cpu16-rtx6000/compare.log", "competition/results/inkling-cpu16-rtx6000/paired-report.log", "competition/results/inkling-cpu16-rtx6000/base-cold.log", "competition/results/inkling-cpu16-rtx6000/candidate-cold.log"]
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
+agents: [{name: "Codex", model: "GPT-6"}]
 notes: ""           # free form: anything else the judges should know
 limitations: ""     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same

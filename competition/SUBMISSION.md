@@ -10,7 +10,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Category `data-processing`
 - Reference row `inkling2-small-data-processing-cpu16`
 - Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead @Anandb71
+- Team lead: @Anandb71
 - Branch of the public fork that holds the final code: <!-- for example work -->
 
 ## What changed and why
