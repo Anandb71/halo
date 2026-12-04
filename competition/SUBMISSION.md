@@ -9,9 +9,8 @@ update this file in the same commit as the manifest, and state no number here th
 - Model `thinkingmachines/Inkling-2-Small`
 - Category `data-processing`
 - Reference row `inkling2-small-data-processing-cpu16`
-- Best-use tracks: none
-- Team lead: @Anandb71
-- Branch of the public fork that holds the final code: [opt-inkling-cpu16](https://github.com/Anandb71/halo/tree/opt-inkling-cpu16)
+- Team lead @Anandb71
+- Private review for the [opt-inkling-cpu16](https://github.com/Anandb71/halo/tree/opt-inkling-cpu16) submission branch
 
 ## What changed and why
 
@@ -19,7 +18,7 @@ Halo encodes raw text in batches to reduce tokenizer call overhead. With a suppo
 
 ## Result
 
-The stock CPU16 benchmark rose from **4,272.8 to 5,928.4 rows/s (+38.75%)** against `db5cca3f2f529557a50dc9c76d116469dfbbdb32`. Both arms produced identical ordered output digests. Median launch-to-exit time fell from 34.9 to 28.4 seconds. The standalone cold base and candidate commands reproduced the same digest. [Stock result](results/inkling-cpu16-packed-mask/result.json) · [Cold command evidence](results/inkling-cpu16-packed-mask/handoff.json)
+The stock CPU16 benchmark rose from **2,989.4 to 4,420.3 rows/s (+47.86%)** against `db5cca3f2f529557a50dc9c76d116469dfbbdb32`. All measured runs produced identical ordered output digests. Median paired launch-to-exit time fell from 45.3 to 34.5 seconds. The archived stock cold command took 73.137 seconds, and the fresh candidate cold command took 56.354 seconds. Both used the original host class and reproduced the paired output digest. [Stock result](results/inkling-cpu16-packed-mask/result.json) · [Cold command evidence](results/inkling-cpu16-packed-mask/handoff.json)
 
 ## How to reproduce
 
@@ -27,7 +26,7 @@ The stock CPU16 benchmark rose from **4,272.8 to 5,928.4 rows/s (+38.75%)** agai
 python scripts/benchmarks/reference/compare.py measure inkling2-small-data-processing-cpu16
 ```
 
-Use fresh scratch and Hub caches on a host with at least 16 available CPUs. The benchmark ran on 16 pinned CPUs of an AWS `g7e.8xlarge`. The manifest records 0.91 minutes for the candidate's cold command.
+Use fresh scratch and Hub caches on a host with at least 16 available CPUs. The benchmark ran on 16 pinned CPUs of an AWS `g7e.4xlarge`. The manifest records 0.94 minutes for the candidate's cold command.
 
 ## What it builds on
 

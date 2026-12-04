@@ -15,7 +15,7 @@
  "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
 }
 Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 10 files:  90%|█████████ | 9/10 [00:00<00:00, 56.16it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 49.71it/s]
+Fetching 10 files:  90%|█████████ | 9/10 [00:00<00:00, 37.95it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 33.81it/s]
 [compare] inkling2-small-data-processing-cpu16 whole sample head in /bench/ref/results/inkling2-small-data-processing-cpu16/sample/warm-up-head
 [compare] inkling2-small-data-processing-cpu16 whole sample base in /bench/ref/results/inkling2-small-data-processing-cpu16/sample/warm-up-base
 [compare] inkling2-small-data-processing-cpu16 whole sample base in /bench/ref/results/inkling2-small-data-processing-cpu16/sample/base-1
@@ -27,6 +27,6 @@
 inkling2-small-data-processing-cpu16: base db5cca3f2f52, head 1110c0233edd
 CPU only: 16 map workers on CPUs 0-15
 point                          base rows/s         head rows/s  speedup  checks
-whole sample                       4,272.8             5,928.4    1.387  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
-gain (geometric mean over 1 of 1 points): 1.387 (+38.7%, 1 points outside noise)
+whole sample                       2,989.4             4,420.3    1.479  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 1.479 (+47.9%, 1 points outside noise)
 [compare] wrote /bench/ref/results/inkling2-small-data-processing-cpu16/result.json

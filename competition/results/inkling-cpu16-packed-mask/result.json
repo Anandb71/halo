@@ -368,79 +368,79 @@
    "fit_problems": [],
    "base_fits": true,
    "head_fits": true,
-   "base_rate": 4272.773884806016,
+   "base_rate": 2989.4472512032526,
    "base_repeats": [
-    4325.633705337832,
-    4140.272429925889,
-    4272.773884806016
+    2956.5680158472046,
+    3053.528352010748,
+    2989.4472512032526
    ],
-   "base_launch_seconds": 34.9,
-   "base_cpu_share": 0.6265622329516322,
-   "base_cgroup_cpu_share": 0.6265916082720903,
+   "base_launch_seconds": 45.3,
+   "base_cpu_share": 0.7075405070102538,
+   "base_cgroup_cpu_share": 0.7075741382918298,
    "base_launches": [
     {
-     "input_rows_per_second": 4325.633705337832,
-     "total_s": 23.118,
-     "cpu_seconds": 235.494,
-     "launch_seconds": 34.7,
-     "cgroup_cpu_seconds": 235.504,
+     "input_rows_per_second": 2956.5680158472046,
+     "total_s": 33.823,
+     "cpu_seconds": 377.245,
+     "launch_seconds": 45.7,
+     "cgroup_cpu_seconds": 377.263,
      "dir": "/bench/ref/results/inkling2-small-data-processing-cpu16/sample/base-1"
     },
     {
-     "input_rows_per_second": 4140.272429925889,
-     "total_s": 24.153,
-     "cpu_seconds": 233.592,
-     "launch_seconds": 35.6,
-     "cgroup_cpu_seconds": 233.603,
+     "input_rows_per_second": 3053.528352010748,
+     "total_s": 32.749,
+     "cpu_seconds": 378.168,
+     "launch_seconds": 44.6,
+     "cgroup_cpu_seconds": 378.186,
      "dir": "/bench/ref/results/inkling2-small-data-processing-cpu16/sample/base-2"
     },
     {
-     "input_rows_per_second": 4272.773884806016,
-     "total_s": 23.404,
-     "cpu_seconds": 234.625,
-     "launch_seconds": 34.9,
-     "cgroup_cpu_seconds": 234.636,
+     "input_rows_per_second": 2989.4472512032526,
+     "total_s": 33.451,
+     "cpu_seconds": 378.687,
+     "launch_seconds": 45.3,
+     "cgroup_cpu_seconds": 378.705,
      "dir": "/bench/ref/results/inkling2-small-data-processing-cpu16/sample/base-3"
     }
    ],
-   "head_rate": 5928.385107896609,
+   "head_rate": 4420.280245767582,
    "head_repeats": [
-    5929.791271347248,
-    5657.388549445576,
-    5928.385107896609
+    4420.280245767582,
+    4403.734366742999,
+    4503.895869927487
    ],
-   "head_launch_seconds": 28.4,
-   "head_cpu_share": 0.5399387894237611,
-   "head_cgroup_cpu_share": 0.5399684313493005,
+   "head_launch_seconds": 34.5,
+   "head_cpu_share": 0.6079902090792556,
+   "head_cgroup_cpu_share": 0.6080261238562525,
    "head_launches": [
     {
-     "input_rows_per_second": 5929.791271347248,
-     "total_s": 16.864,
-     "cpu_seconds": 145.842,
-     "launch_seconds": 28.4,
-     "cgroup_cpu_seconds": 145.85,
+     "input_rows_per_second": 4420.280245767582,
+     "total_s": 22.623,
+     "cpu_seconds": 220.073,
+     "launch_seconds": 34.5,
+     "cgroup_cpu_seconds": 220.086,
      "dir": "/bench/ref/results/inkling2-small-data-processing-cpu16/sample/head-1"
     },
     {
-     "input_rows_per_second": 5657.388549445576,
-     "total_s": 17.676,
-     "cpu_seconds": 151.801,
-     "launch_seconds": 29.6,
-     "cgroup_cpu_seconds": 151.81,
+     "input_rows_per_second": 4403.734366742999,
+     "total_s": 22.708,
+     "cpu_seconds": 220.266,
+     "launch_seconds": 34.6,
+     "cgroup_cpu_seconds": 220.279,
      "dir": "/bench/ref/results/inkling2-small-data-processing-cpu16/sample/head-2"
     },
     {
-     "input_rows_per_second": 5928.385107896609,
-     "total_s": 16.868,
-     "cpu_seconds": 145.723,
-     "launch_seconds": 28.4,
-     "cgroup_cpu_seconds": 145.731,
+     "input_rows_per_second": 4503.895869927487,
+     "total_s": 22.203,
+     "cpu_seconds": 221.896,
+     "launch_seconds": 34.1,
+     "cgroup_cpu_seconds": 221.909,
      "dir": "/bench/ref/results/inkling2-small-data-processing-cpu16/sample/head-3"
     }
    ],
-   "noise_margin": 0.08676390579482232,
+   "noise_margin": 0.05982959134529408,
    "within_noise": false,
-   "speedup": 1.3874792506521223,
+   "speedup": 1.4786279450117137,
    "checks": {
     "inputs": {
      "pass": true,
@@ -480,25 +480,25 @@
     "cold_launches": {
      "limit": 4.0,
      "base": {
-      "warm_up_s": 23.554,
-      "measured_median_s": 23.404,
-      "ratio": 1.006,
-      "warm_up_launch_s": 35.1
+      "warm_up_s": 32.842,
+      "measured_median_s": 33.451,
+      "ratio": 0.982,
+      "warm_up_launch_s": 44.7
      },
      "head": {
-      "warm_up_s": 16.936,
-      "measured_median_s": 16.868,
+      "warm_up_s": 22.721,
+      "measured_median_s": 22.623,
       "ratio": 1.004,
-      "warm_up_launch_s": 28.5
+      "warm_up_launch_s": 34.5
      },
      "problems": [],
      "pass": true
     },
     "whole_launch": {
-     "clock_saved_s": 6.54,
-     "launch_saved_s": 6.5,
-     "needed_s": -5.1,
-     "margin_s": 11.6,
+     "clock_saved_s": 10.83,
+     "launch_saved_s": 10.8,
+     "needed_s": -1.88,
+     "margin_s": 12.68,
      "problems": [],
      "pass": true
     }
@@ -506,14 +506,14 @@
   }
  ],
  "verdict": {
-  "gain": 1.3874792506521223,
+  "gain": 1.4786279450117137,
   "points_measured": 1,
   "points_outside_noise": 1,
   "points_fit_on_head_only": [],
   "failed": [],
   "pass": true
  },
- "wall_seconds": 286.5,
- "launch_seconds": 255.2,
+ "wall_seconds": 349.4,
+ "launch_seconds": 318.0,
  "launches": 8
 }
