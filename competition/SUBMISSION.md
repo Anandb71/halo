@@ -10,7 +10,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Category `data-processing`
 - Reference row `inkling2-small-data-processing-cpu16`
 - Team lead @Anandb71
-- Private review for the [opt-inkling-cpu16](https://github.com/Anandb71/halo/tree/opt-inkling-cpu16) submission branch
+- Final result on the [opt-inkling-cpu16](https://github.com/Anandb71/halo/tree/opt-inkling-cpu16) submission branch
 
 ## What changed and why
 
