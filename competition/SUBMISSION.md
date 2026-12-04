@@ -4,7 +4,7 @@
 
 Track `ft-nemotron`. Team lead @Anandb71. Measured source `cc5b6859b81303c15bea6e11808575ec75774b19` on `codex/halo-ft-nemotron-meters-retention-db5`.
 
-Submission branch `codex/halo-ft-nemotron-native-rtx6000`.
+Local evidence review branch `codex/halo-ft-nemotron-midnight-review`.
 
 ## What changed
 
@@ -21,6 +21,10 @@ Strict reconciliation exact match rose from **49/288 (17.01%) to 210/288 (72.92%
 | `190081` | 19 → 69 / 96 | 13 → 65 / 96 |
 
 Out-of-scope masks fell from 185 to 41. Invalid masks rose from 4 to 6, and each arm missed 7 of 48 true conflicts. [Audited paired scores and fingerprints](meters/results/nano-retention-rtx6000.json)
+
+A fresh synthetic native holdout improved from **18 to 54 exact out of 96**, with numeric answers on conflicts rising from two to three of 16. A separate sealed test of UTC rollover improved from **9 to 50 exact out of 96**, including **3 to 24** across the 48 cases that cross midnight. Both models gave numeric answers on six of 16 conflicting cases. [Fresh holdout evidence](meters/results/nano-holdout407119-rtx6000.json) · [UTC rollover evidence](meters/results/nano-midnight-bf16.json)
+
+The laptop NF4 check improved from **3 to 37 exact out of 96**. An optional reviewer kept the exact proposals and routed all other adapter responses on these complete synthetic records. [Laptop evidence](meters/results/nano-midnight-nf4.json) · [Reviewer audit](meters/results/nano-midnight-review-audit.json)
 
 ## How to reproduce
 
@@ -42,7 +46,7 @@ The recipe uses stock Halo SFT and NVIDIA's public BF16 release at revision `dfa
 
 ## Limits
 
-The three synthetic evaluation splits were held out from training and used for curriculum development. They share a single trained checkpoint. Fresh independent native evaluation, independent training repeats, and performance on real meter data remain unmeasured.
+The three synthetic evaluation splits were held out from training and used for curriculum development. They share a single trained checkpoint. The supplemental native evaluations use synthetic data and the same checkpoint. The rollover changes both the UTC date boundary and absolute clock time. The optional reviewer assumes complete normalized records. Independent training repeats and performance on real meter data remain unmeasured.
 
 ## Acknowledgment
 

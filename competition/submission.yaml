@@ -175,7 +175,7 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/meters/results/nano-retention-rtx6000.json", "competition/meters/results/nano-holdout407119-rtx6000.json"]
+artifacts: ["competition/meters/results/nano-retention-rtx6000.json", "competition/meters/results/nano-holdout407119-rtx6000.json", "competition/meters/results/nano-midnight-bf16.json", "competition/meters/results/nano-midnight-nf4.json", "competition/meters/results/nano-midnight-review-audit.json"]
 agents:
   - {name: "Codex", model: "GPT-6"}
 notes: >-
@@ -183,10 +183,18 @@ notes: >-
   254.861 seconds includes generation, preflight, base inference, stock training, adapter reload
   and inference, and scoring. The trainer stage took 90.385 seconds. VM setup and image pulling
   are outside the replay timer. The companion eval command scores one model per invocation.
+  Supplemental sealed native tests used the same checkpoint. A fresh same-generator holdout went
+  from 18 to 54 exact out of 96, with numeric responses on conflicts rising from 2 to 3 of 16.
+  The paired UTC rollover test went from 9 to 50 exact out of 96, including 3 to 24 on 48
+  cross-midnight cases. Both models returned numeric answers on 6 of 16 conflicts. Laptop NF4
+  scored 3 to 37 exact out of 96. The optional reviewer retained all exact adapter proposals and
+  routed the other 46 native and 59 laptop proposals on complete synthetic packets.
 limitations: >-
   The three frozen synthetic splits were used for curriculum development and share one trained
-  checkpoint. The adapter still missed 7 of 48 true conflicts. Real meter data, fresh native
-  held-outs, and independent training repeats remain unmeasured.
+  checkpoint. The adapter still missed 7 of 48 true conflicts. The supplemental native tests are
+  synthetic and reuse the same checkpoint. The rollover shifts both the UTC date boundary and
+  clock time. Application review assumes complete normalized source data. Independent training
+  repeats and performance on real meter data remain unmeasured.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
