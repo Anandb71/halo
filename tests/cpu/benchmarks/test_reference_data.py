@@ -19,6 +19,7 @@ from transformers import GraniteConfig, PreTrainedTokenizerFast
 import scripts.benchmarks.reference.canonical as canonical_module
 from halo.data.preprocessed.metadata import load_preprocessed_metadata, verify_preprocessed_dataset
 from halo.data.preprocessed.prepare_dataset_tool import load_tokenizer
+from halo.data.preprocessed.row_shape import has_fully_attended_fixed_width
 from halo.data.sources.sharded_dataset import ShardedDatasetLoader
 from halo.model_loading.tokenizer_setup import load_chat_template
 from scripts.benchmarks.reference import data, launching, preparation
@@ -192,11 +193,33 @@ def test_each_rank_reads_its_known_rows(model_dir, tmp_path, width):
 def test_one_rank_reads_every_row_in_order(model_dir, tmp_path):
     conversations = _conversations(model_dir, tmp_path)
     rows = data.join_conversations(conversations, SEQ, 4, min_trained=1)
-    data.write_token_length(TINY_ROW, tmp_path / "out", rows, 1, *_stamp(conversations))
+    digest = data.write_token_length(TINY_ROW, tmp_path / "out", rows, 1, *_stamp(conversations))
     train = load_from_disk(str(tmp_path / "out" / HALO_DIR))
     assert isinstance(train, DatasetDict)
-    assert train["train"]["input_ids"] == [row["input_ids"].tolist() for row in rows]
-    assert load_preprocessed_metadata(str(tmp_path / "out" / HALO_DIR)).num_shards == 1
+    split = train["train"]
+    assert split["input_ids"] == [row["input_ids"].tolist() for row in rows]
+    metadata = load_preprocessed_metadata(str(tmp_path / "out" / HALO_DIR))
+    assert metadata.num_shards == 1 and not metadata.packed
+    assert has_fully_attended_fixed_width(split, SEQ)
+    actual = hashlib.sha256()
+    for i, example in enumerate(split):
+        actual.update(
+            canonical_module.encode_record({"row": i, "input_ids": example["input_ids"], "labels": example["labels"]})
+        )
+    assert actual.hexdigest() == digest
+
+
+def test_fixed_width_proof_declines_ragged_masked_and_null_rows():
+    columns = {"input_ids": [[1, 2], [3, 4]], "labels": [[IGNORE, 2], [IGNORE, 4]], "attention_mask": [[1, 1], [1, 1]]}
+    split = Dataset.from_dict(columns)
+    assert has_fully_attended_fixed_width(split, 2)
+    assert not has_fully_attended_fixed_width(split.with_transform(lambda batch: batch), 2)
+    for replacement in (
+        {"input_ids": [[1, 2], [3]]},
+        {"attention_mask": [[1, 1], [1, 0]]},
+        {"labels": [[IGNORE, 2], [None, 4]]},
+    ):
+        assert not has_fully_attended_fixed_width(Dataset.from_dict(columns | replacement), 2)
 
 
 def test_a_changed_file_or_changed_inputs_are_refused(model_dir, tmp_path):

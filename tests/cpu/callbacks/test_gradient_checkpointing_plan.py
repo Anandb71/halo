@@ -660,6 +660,9 @@ def test_run_context_refuses_what_the_config_and_trainer_rule_out(tmp_path):
     assert refusal_reasons(clean) == [] and clean.num_layers == LAYERS
     # The rows the collator builds decide: here a corpus pre-processed packed under packing: false.
     assert refusal_reasons(build(sft(packing=False))) == []
+    fixed_width = build(sft(packing=False), packed_rows=False, fixed_width_rows=True)
+    assert refusal_reasons(fixed_width) == [] and not fixed_width.packed_rows
+    assert "multimodal rows" in refusal_reasons(dataclasses.replace(fixed_width, multimodal_rows=True))[0]
     fingerprint = build_plan_fingerprint(
         sft(packing=True), model, ParallelismConfig(), num_layers=clean.num_layers, total_device_bytes=2**30
     )
@@ -867,10 +870,10 @@ def test_the_script_hands_the_plan_the_rows_its_caller_names():
         assert configure_balancing_and_build_callbacks(
             args, "config", "model", context, packed_rows=True, multimodal_rows=True
         ) == ["plan"]
-        assert build.call_args.kwargs == {"packed_rows": True, "multimodal_rows": True}
+        assert build.call_args.kwargs == {"packed_rows": True, "multimodal_rows": True, "fixed_width_rows": False}
         # A script that names no rows (every trainer but SFT) hands the plan unpacked text rows, which it refuses.
         configure_balancing_and_build_callbacks(args, "config", "model", context)
-        assert build.call_args.kwargs == {"packed_rows": False, "multimodal_rows": False}
+        assert build.call_args.kwargs == {"packed_rows": False, "multimodal_rows": False, "fixed_width_rows": False}
         args.gradient_checkpointing_plan = "off"
         assert configure_balancing_and_build_callbacks(args, "config", "model", context) == []
         assert build.call_count == 2
@@ -883,15 +886,29 @@ class _Stop(Exception):
 _TURNS = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}]
 
 
-def _sft_main_rows(tmp_path, yaml_body: str, *, preprocessed_packed: bool | None = None, vlm: bool = False) -> dict:
+def _sft_main_rows(
+    tmp_path,
+    yaml_body: str,
+    *,
+    preprocessed_packed: bool | None = None,
+    vlm: bool = False,
+    fixed_width: bool = False,
+    plan: str = "auto",
+) -> dict:
     """The rows ``sft.py:main()`` hands the callback builder; ``preprocessed_packed=None`` keeps the dataset raw."""
     module = load_script_module("scripts/training/sft.py", "halo_test_sft_checkpointing_plan")
     config_file = tmp_path / "config.yaml"
     config_file.write_text(
         f"model_name_or_path: stub/model\ndataset:\n- dummy/dataset\noutput_dir: {tmp_path / 'out'}\n"
-        f"bf16: false\nuse_cpu: true\nmax_length: {SEQ}\ngradient_checkpointing_plan: auto\n{yaml_body}"
+        f'bf16: false\nuse_cpu: true\nmax_length: {SEQ}\ngradient_checkpointing_plan: "{plan}"\n{yaml_body}'
     )
     rows = {"prompt": [_TURNS]}
+    if fixed_width:
+        rows = {
+            "input_ids": [[1] * SEQ] * 2,
+            "labels": [[-100] + [1] * (SEQ - 1)] * 2,
+            "attention_mask": [[1] * SEQ] * 2,
+        }
     dataset = DatasetDict({"train": Dataset.from_dict(rows), "test": Dataset.from_dict(rows)})
     runtime = SimpleNamespace(
         parallelism_config=ParallelismConfig(),
@@ -903,13 +920,17 @@ def _sft_main_rows(tmp_path, yaml_body: str, *, preprocessed_packed: bool | None
     policy = SimpleNamespace(model=mock.Mock(), tokenizer=mock.Mock(), processing_class=mock.Mock())
     captured = {}
 
-    def build_callbacks(*_args, **kwargs):
-        captured.update(packed_rows=kwargs["packed_rows"], multimodal_rows=kwargs["multimodal_rows"])
+    def build_callbacks(args, *_args, **kwargs):
+        captured.update(
+            packed_rows=kwargs["packed_rows"],
+            multimodal_rows=kwargs["multimodal_rows"],
+            fixed_width_rows=kwargs["fixed_width_rows"],
+            plan=args.gradient_checkpointing_plan,
+        )
         raise _Stop
 
-    no_op = {
-        name: mock.DEFAULT
-        for name in (
+    no_op = dict.fromkeys(
+        (
             "reject_multi_document_rows",
             "reject_unsupported_vlm_sft_options",
             "install_resolved_tokenizer",
@@ -917,8 +938,9 @@ def _sft_main_rows(tmp_path, yaml_body: str, *, preprocessed_packed: bool | None
             "apply_vision_options",
             "log_model_info",
             "log_script_dataset_examples",
-        )
-    }
+        ),
+        mock.DEFAULT,
+    )
     data = (dataset["train"], dataset["test"], None, mock.Mock())
     with (
         mock.patch.multiple(module, **no_op),
@@ -962,7 +984,39 @@ def _sft_main_rows(tmp_path, yaml_body: str, *, preprocessed_packed: bool | None
 )
 def test_sft_hands_the_plan_the_rows_its_collator_builds(tmp_path, yaml_body, preprocessed_packed, vlm, packed_rows):
     captured = _sft_main_rows(tmp_path, yaml_body, preprocessed_packed=preprocessed_packed, vlm=vlm)
-    assert captured == {"packed_rows": packed_rows, "multimodal_rows": vlm}
+    assert captured == {"packed_rows": packed_rows, "multimodal_rows": vlm, "fixed_width_rows": False, "plan": "auto"}
+
+
+@pytest.mark.parametrize("fixed_width", [False, True])
+def test_sft_fixed_width_opt_in_retains_unpacked_collator(tmp_path, monkeypatch, fixed_width):
+    monkeypatch.setenv("HALO_SFT_FIXED_WIDTH_CHECKPOINTING", "1")
+    captured = _sft_main_rows(
+        tmp_path,
+        "gradient_checkpointing: true\nper_device_train_batch_size: 1\nuse_liger_kernel: false\n",
+        preprocessed_packed=False,
+        fixed_width=fixed_width,
+        plan="off",
+    )
+    assert captured == {
+        "packed_rows": False,
+        "multimodal_rows": False,
+        "fixed_width_rows": fixed_width,
+        "plan": "auto" if fixed_width else "off",
+    }
+
+
+def test_fixed_width_checkpointing_checks_the_measurement_step_and_epoch_tail():
+    module = load_script_module("scripts/training/sft.py", "halo_test_sft_checkpointing_full_steps")
+    config = SimpleNamespace(per_device_train_batch_size=2, gradient_accumulation_steps=2, max_steps=-1)
+    complete = module._complete_fixed_width_steps
+    assert complete(config, 8, resuming=False)
+    assert not complete(config, 7, resuming=False)
+    assert not complete(config, 9, resuming=False)
+    config.max_steps = 2
+    assert complete(config, 9, resuming=False)
+    assert not complete(config, 9, resuming=True)
+    config.max_steps = 3
+    assert not complete(config, 9, resuming=False)
 
 
 if __name__ == "__main__":

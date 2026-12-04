@@ -30,6 +30,7 @@ from halo.data.preprocessed.metadata import (
     load_preprocessed_metadata,
     verify_preprocessed_dataset,
 )
+from halo.data.preprocessed.row_shape import has_fully_attended_fixed_width
 from halo.data.sources.loading import load_datasets_auto
 from halo.data.turn_markers import reject_unusable_response_marker, resolve_eos_token_ids
 from halo.entrypoints.data_setup import (
@@ -62,6 +63,7 @@ from halo.entrypoints.script import (
     run_trainer,
     with_distributed_teardown,
 )
+from halo.env import env_flag
 from halo.model_loading.dtype import resolve_quantization_config, resolve_training_dtype
 from halo.model_loading.parallel.loader import resolve_policy_attn_implementation
 from halo.model_loading.parallel.model_source import probe_checkpoint
@@ -77,7 +79,7 @@ from halo.models.attention.tree import (
 )
 from halo.runtime.collectives import barrier
 from halo.runtime.consensus import agree_probe_across_ranks
-from halo.runtime.ranks import is_global_main_process
+from halo.runtime.ranks import get_global_world_size, is_global_main_process
 from halo.trainers.sft import DistributedSFTTrainer
 from halo.trainers.sft_rules import (
     reject_unsupported_mtp_options,
@@ -175,6 +177,44 @@ def _packs_rows(sft_config, metadata) -> bool:
     """A pre-processed corpus as it was baked, since offline-packed rows still need the packing collator's per-document
     position_ids; a raw one as ``packing`` says."""
     return metadata.packed if metadata is not None else sft_config.packing
+
+
+def _complete_fixed_width_steps(sft_config, rows: int, *, resuming: bool) -> bool:
+    """The second step and every later step must use full micro-batches and full accumulation windows."""
+    rows_per_step = sft_config.per_device_train_batch_size * sft_config.gradient_accumulation_steps
+    complete_steps, tail = divmod(rows, rows_per_step)
+    if complete_steps < 2 or sft_config.max_steps == 1:
+        return False
+    return tail == 0 or (not resuming and 2 <= sft_config.max_steps <= complete_steps)
+
+
+def _configure_fixed_width_checkpointing(
+    args, sft_config, metadata, train_dataset, *, packed_rows, is_vlm, resuming
+) -> bool:
+    """Let the planner price each full step without requesting packing or changing the collator."""
+    requested = env_flag("HALO_SFT_FIXED_WIDTH_CHECKPOINTING")
+    if args.gradient_checkpointing_plan != "auto" and not requested:
+        return False
+    fixed_width = (
+        metadata is not None
+        and not packed_rows
+        and not is_vlm
+        and not sft_config.padding_free
+        and not sft_config.use_liger_kernel
+        # The trainer normalizes TRL's default chunked_nll to the model's ordinary nll before its first step.
+        and sft_config.loss_type in (None, "nll", "chunked_nll")
+        and args.mtp_head_request is None
+        and get_global_world_size() == 1
+        and has_fully_attended_fixed_width(train_dataset, sft_config.max_length)
+        and _complete_fixed_width_steps(sft_config, len(train_dataset), resuming=resuming)
+    )
+    if requested and args.gradient_checkpointing_plan == "off":
+        if fixed_width and sft_config.gradient_checkpointing:
+            args.gradient_checkpointing_plan = "auto"
+            logger.info("Using the activation checkpointing plan for fixed-width preprocessed SFT rows.")
+        elif is_global_main_process():
+            logger.info("Fixed-width checkpointing opt-in did not change the current SFT policy.")
+    return fixed_width
 
 
 def _flat_text_collator(
@@ -503,14 +543,25 @@ def main():
             "generate_eval_examples skipped: %s.",
             "not supported for VLM datasets" if is_vlm else "a pre-processed dataset carries no raw prompts",
         )
+    packed_rows = _packs_rows(sft_config, metadata)
+    fixed_width_rows = _configure_fixed_width_checkpointing(
+        args,
+        sft_config,
+        metadata,
+        train_dataset,
+        packed_rows=packed_rows,
+        is_vlm=is_vlm,
+        resuming=context.resume_checkpoint is not None,
+    )
     callbacks = configure_balancing_and_build_callbacks(
         args,
         sft_config,
         model,
         context,
         generate_callback=generate_callback,
-        packed_rows=_packs_rows(sft_config, metadata),
+        packed_rows=packed_rows,
         multimodal_rows=is_vlm,
+        fixed_width_rows=fixed_width_rows,
     )
     if token_run:
         callbacks.append(TokenMixCheckpointCallback(token_mix.fingerprint()))

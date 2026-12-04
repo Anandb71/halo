@@ -234,6 +234,7 @@ def build_plan_context(
     *,
     packed_rows: bool,
     multimodal_rows: bool,
+    fixed_width_rows: bool = False,
 ) -> PlanContext:
     """The refusal facts of this run, ``packed_rows`` and ``multimodal_rows`` as its collator builds them."""
     gc_kwargs = training_config.gradient_checkpointing_kwargs or {}
@@ -250,6 +251,7 @@ def build_plan_context(
         multimodal_rows=multimodal_rows,
         ep_group_size=parallelism_config.ep_group_size,
         looped_layers=is_looped(model.config),
+        fixed_width_rows=fixed_width_rows,
     )
 
 
@@ -354,6 +356,7 @@ def build_gradient_checkpointing_plan_callback(
     *,
     packed_rows: bool,
     multimodal_rows: bool,
+    fixed_width_rows: bool = False,
 ) -> GradientCheckpointingPlanCallback:
     """COLLECTIVE: the callback, floored by the record in ``output_dir`` and budgeted on the world's smallest device.
     Raises ``ValueError`` with every reason the run cannot take a plan, and on every rank when fingerprints differ."""
@@ -366,6 +369,7 @@ def build_gradient_checkpointing_plan_callback(
         trainer_cls,
         packed_rows=packed_rows,
         multimodal_rows=multimodal_rows,
+        fixed_width_rows=fixed_width_rows,
     )
     reject_unplannable_run(context)
     # The world MIN: one GPU model can report different totals (ECC mode, driver reservations).

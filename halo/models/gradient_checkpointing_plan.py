@@ -54,6 +54,7 @@ class PlanContext:
     multimodal_rows: bool
     ep_group_size: int
     looped_layers: bool
+    fixed_width_rows: bool = False
     fingerprint: dict[str, Any] = field(default_factory=dict)
 
 
@@ -93,10 +94,10 @@ def refusal_reasons(ctx: PlanContext) -> list[str]:
         reasons.append(
             "auto_find_batch_size answers an OOM by halving the batch mid-run, under a plan measured for the full one"
         )
-    if not ctx.packed_rows:
+    if not (ctx.packed_rows or ctx.fixed_width_rows):
         reasons.append(
-            "the collator does not pack the rows, so micro-batches vary in token count and the measured step need "
-            "not be the largest (SFT packs them under packing: true or from a corpus pre-processed packed)"
+            "the collator does not pack the rows and the training data is not certified fixed-width, so the "
+            "measured step need not hold the largest micro-batch"
         )
     if ctx.multimodal_rows:
         reasons.append("multimodal rows: vision activations do not scale with the measured text shape")
