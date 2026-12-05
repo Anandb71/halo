@@ -1,45 +1,32 @@
-# Submission
+# Faster Arrow rejection filtering for GPT-OSS
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+Team lead: @Anandb71
 
-## Track
+Track: `opt-gpt-oss`
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+Model: `openai/gpt-oss-20b`
 
-## What changed and why
+Public fork branch: `codex/halo-opt-gpt-oss-arrow-rejection`
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Stock throughput rose from 4,270.8 to 5,017.1 rows/s
+(+17.47%). The benchmark ends at CPU data preparation, before any training steps or GPU work.
 
-## Result
+Post-tokenization rejection uses Arrow list lengths, mask offsets, and a vectorized reduction over numeric mask values. This preserves the ordered retained rows and their original tokens and masks. The stock tokenizer and BFD packer are unchanged. The normal text preprocessing path still uses the coordinated filter and its cache.
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Our Gemma entry changes how the mapping step emits Arrow data. Our Inkling entry batches tokenization and rejects rows during mapping. This GPT-OSS entry keeps the stock standalone filter stage and accelerates its rejection predicate. Its source tree contains neither earlier patch.
 
-## How to reproduce
+Platforms used: Hugging Face Jobs
 
-```bash
-# the one command from run.command in submission.yaml
+```sh
+python scripts/benchmarks/reference/compare.py measure gpt-oss-20b-data-processing-cpu16
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Use clean checkouts with separate empty scratch and Hub caches. The paired command is
+`python scripts/benchmarks/reference/compare.py run gpt-oss-20b-data-processing-cpu16 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32`. The release code at `0593db7895a47d76a507ab443346fcfe7d7c6da7` has the same tree as measured code
+`df27e1dbff2a475d1703ad5741bce24f365285f3`. The stock workload uses FineWeb-Edu `sample-10BT` and 16 pinned CPUs with CUDA hidden.
 
-## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+[Exact stock result](results/gptoss-arrow-rejection/result.json) · [Stock report](results/gptoss-arrow-rejection/report.log) · [Evidence](results/gptoss-arrow-rejection/evidence.json)
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @Anandb71, 2026-12-02
