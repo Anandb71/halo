@@ -1,0 +1,62 @@
+{
+  "arms": {
+    "base": {
+      "archived_measure_member": "base/measure.log",
+      "commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+      "elapsed_seconds": 75.072915,
+      "fresh_scratch_and_hub_cache": true,
+      "release_evidence_paths": {
+        "cold/base-launch.log": "60c5317f4de609460c6845f42cd82799ce3f7e915e5ecb88324f60a3e30a1c5c",
+        "cold/base-measure.log": "757b1624a3d9a350aa0385b14effdf8804102d29a4436f3b70f401f912e861dd"
+      },
+      "stock_launch_seconds": 44.4,
+      "stock_rows_per_second": 3401.591945030274
+    },
+    "head": {
+      "archived_measure_member": "head/measure.log",
+      "commit": "9d79e2ce15bf50c9cc2c1fa81fe4955aba520b26",
+      "elapsed_seconds": 73.362036,
+      "fresh_scratch_and_hub_cache": true,
+      "release_evidence_paths": {
+        "cold/head-launch.log": "ef64827a5286eb9fc562fbd31b55987a18c175c1e9e3c0d6cc8eae7edcaaff13",
+        "cold/head-measure.log": "084c2f36489a23837af2359112fd6bb741b30e7d0a5d434b94c0f89483bd4460"
+      },
+      "stock_launch_seconds": 42.4,
+      "stock_rows_per_second": 3653.2349395389615
+    }
+  },
+  "artifact": {
+    "name": "result.zip",
+    "sha256": "693ba40957e74722a4af2704207161baaa64e2534a2f4d627bbafab5dc725d31"
+  },
+  "console_sha256": "ed70f4bbb4bdf5a1b6f83b2b9532b4e80999a0949bf286fbb22acf089b387b67",
+  "cpus_pinned": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "data_sha256": {
+    "file_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+    "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
+  },
+  "image_digest": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
+  "manifest_run_fields": {
+    "command": "python scripts/benchmarks/reference/compare.py measure gemma4-26b-a4b-data-processing-cpu16",
+    "minutes": 1.23
+  },
+  "ordered_digest_sha256": "909344254774501d91573536a06a43a582ce095db1e918a077a9af6fe4166b25",
+  "row": "gemma4-26b-a4b-data-processing-cpu16"
+}

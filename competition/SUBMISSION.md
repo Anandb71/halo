@@ -1,45 +1,23 @@
-# Submission
+# Faster Arrow output for Gemma data preparation
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+- Branch of the public fork that holds the final code: `codex/halo-opt-gemma-arrow-only`
+Team lead: @Anandb71
 
-## Track
+The stock CPU16 row went from **3,195.8 to 3,589.6 rows/s** (+12.32%).
+The cutoff for measured noise was 9.73%. All eight warm-up and timed launches matched 87 ordered
+ID and sequence-length digest blocks across 22,159 packed rows and 90,458,604 tokens. The standalone command took 75.073s on the base and 73.362s on the candidate.
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+The preprocessed raw-text map still calls the stock Gemma tokenizer once per document. It creates an Arrow table with
+32-bit token IDs and 8-bit masks, reuses token offsets for the masks, and passes rejection sentinels through the stock
+filter before packing. The change lives in `halo/data/pipeline/text_rows.py` and `halo/data/preprocessed/tokenization.py`.
 
-## What changed and why
-
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
-
-## Result
-
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
-
-## How to reproduce
-
-```bash
-# the one command from run.command in submission.yaml
+```sh
+python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-data-processing-cpu16 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32
+python scripts/benchmarks/reference/compare.py measure gemma4-26b-a4b-data-processing-cpu16
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Run `measure` in clean checkouts of `db5cca3f2f529557a50dc9c76d116469dfbbdb32` and `9d79e2ce15bf50c9cc2c1fa81fe4955aba520b26` with separate empty scratch and Hub caches. Stock
+preparation config: `scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml`. The paired comparison uses 16 pinned CPUs on Hugging Face Jobs with CUDA hidden.
+The RTX PRO 6000 only identifies the host. The measurement covers the pinned FineWeb-Edu sample and stock BFD packing.
 
-## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
-
-## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+[Exact stock result](results/gemma-arrow-only/result.json) · [Stock report](results/gemma-arrow-only/report.log) · [Evidence manifest](results/gemma-arrow-only/evidence.json)

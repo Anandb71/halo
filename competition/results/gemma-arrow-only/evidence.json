@@ -1,0 +1,108 @@
+{
+  "base_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "candidate_commit": "9d79e2ce15bf50c9cc2c1fa81fe4955aba520b26",
+  "candidate_source_sha256": {
+    "halo/data/pipeline/text_rows.py": "e37f24246cfa2fd0cf6e3a1495ee12b4a5b0e9df089e0045ddda834277d8fe5c",
+    "halo/data/preprocessed/tokenization.py": "3a7d07d90b942a892432dcad8818bcf5774d64c2491fe07c5439f9ade486b825"
+  },
+  "cold": {
+    "archive_sha256": "693ba40957e74722a4af2704207161baaa64e2534a2f4d627bbafab5dc725d31",
+    "base_seconds": 75.072915,
+    "console_sha256": "ed70f4bbb4bdf5a1b6f83b2b9532b4e80999a0949bf286fbb22acf089b387b67",
+    "head_seconds": 73.362036,
+    "job_sha256": "1537c558df15d97f50f38af822abebf8cad8378314513523a974373579b2945e",
+    "reproduction_file": "cold-reproduction.json",
+    "run_minutes": 1.23,
+    "same_ordered_outputs": true
+  },
+  "dataset": {
+    "file": "sample/10BT/000_00000.parquet",
+    "file_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+    "id": "HuggingFaceFW/fineweb-edu",
+    "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
+  },
+  "evidence_files_sha256": {
+    "cold-reproduction.json": "9cb8838d445bcda7ada6cbb7269547ce7d870643802d09442fadaadef77d9dac",
+    "cold/base-launch.log": "60c5317f4de609460c6845f42cd82799ce3f7e915e5ecb88324f60a3e30a1c5c",
+    "cold/base-measure.log": "757b1624a3d9a350aa0385b14effdf8804102d29a4436f3b70f401f912e861dd",
+    "cold/head-launch.log": "ef64827a5286eb9fc562fbd31b55987a18c175c1e9e3c0d6cc8eae7edcaaff13",
+    "cold/head-measure.log": "084c2f36489a23837af2359112fd6bb741b30e7d0a5d434b94c0f89483bd4460",
+    "launches/base-1.log": "9b9c12cd59f9978f330849688417d3f78a8d91117d049a26bc1e64111c8127bf",
+    "launches/base-2.log": "c40b8cf8c03c54b16b1bb70f4ce0ff68e449cd4395bb5d035ceaa06e4fdc2994",
+    "launches/base-3.log": "500ca2fea2ac61c2aaaed03386d3803b1717144c5d8facd1457b62278560a135",
+    "launches/head-1.log": "b6562018d5f17434613dffbd5acddc9c7b2b11c4033fe940cb79d5eed02be5a8",
+    "launches/head-2.log": "693b0cb8afe71dfe748c6da736c9b2f2f5f54c43952d900490a73ec98aedeaaa",
+    "launches/head-3.log": "8ae9713a2d0b830c1374f7964ce25aa2fa784ca83ef3e88baf792e565ee52a9a",
+    "launches/warm-up-base.log": "535898670fadb393e97bfe76889e77135b8894786c5e86602eb493803adccb69",
+    "launches/warm-up-head.log": "cdc01907b034416acf2c12a1a1f480b955ab6a65f4e3c5bf8220bf5f3b35ae85",
+    "report.log": "c3b15af413cf09718f36c1058fa9f19517a5f679e36911457bb620e8a8af207a",
+    "result.json": "c8cff8a963bd0551f7ae15b4b0e6c5eef84ba5d0ef62fb4d5cc79fe92f182c71"
+  },
+  "image_digest": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
+  "kit_git_tree": "09c8f4c1b06a672e3583e3a4d0c115b70b0c533e",
+  "model": {
+    "id": "google/gemma-4-26B-A4B-it",
+    "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  },
+  "ordered_blocks": 87,
+  "ordered_digest_sha256": "909344254774501d91573536a06a43a582ce095db1e918a077a9af6fe4166b25",
+  "output": {
+    "input_rows": 100000,
+    "output_rows": 22159,
+    "output_tokens": 90458604
+  },
+  "paired": {
+    "archive_sha256": "b3a96175d9dd66f1410c381bc0272eaa78d137cfac08022a7e238e3c7fc7d3bb",
+    "base_launch_seconds": 46.8,
+    "base_rate": 3195.8071010833787,
+    "checks": {
+      "batch_digests": true,
+      "cold_launches": true,
+      "inputs": true,
+      "whole_launch": true
+    },
+    "compare_seconds": 402.054,
+    "console_sha256": "a6ede819af453d78ca4d7e92c0f781a7fbdccecac71589c74128869568b94029",
+    "cpu_model": "Intel(R) Xeon(R) Platinum 8559C",
+    "cpu_quota": [
+      "2300000",
+      "100000"
+    ],
+    "cpus_pinned": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "cuda_visible_to_compare": false,
+    "gain_percent": 12.32321056787995,
+    "gpu_host_inventory": "0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 12.0, 97887, Disabled, 620.70.06",
+    "head_launch_seconds": 43.4,
+    "head_rate": 3589.6331394931435,
+    "job_sha256": "0d527aa4535300d349c4bf6bb752d1f590c81ed68150a550a65c665b5f797021",
+    "noise_percent": 9.726171824834989,
+    "repeats_per_side": 3,
+    "warmups_per_side": 1
+  },
+  "row": "gemma4-26b-a4b-data-processing-cpu16",
+  "versions": {
+    "datasets": "5.0.1",
+    "pyarrow": "24.0.0",
+    "python": "3.12.3",
+    "tokenizers": "0.23.1",
+    "transformers": "5.24.1"
+  }
+}
