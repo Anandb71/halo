@@ -4,6 +4,7 @@ import functools
 from collections.abc import Callable
 from typing import Any
 
+import pyarrow as pa
 from transformers import PreTrainedTokenizer
 
 from halo.data.chat_render import (
@@ -158,16 +159,15 @@ def build_text_row_processor(
     text_field: str = "text",
     append_eos: bool = True,
     truncate: bool = True,
-) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    *,
+    typed_arrow: bool = False,
+) -> Callable[[dict[str, Any]], dict[str, Any] | pa.Table]:
     """Row map for raw-text (pretraining) documents: a trailing EOS per document so packing keeps boundaries, the typed
     rejection row for empty text. ``truncate=False`` when packing leaves the overflow to the strategy (``bfd_split``
     keeps it, ``bfd`` drops it)."""
     eos_id = tokenizer.eos_token_id
 
-    def process_row(row: dict[str, Any]) -> dict[str, Any]:
-        text = row.get(text_field)
-        if not isinstance(text, str) or not text:
-            return build_rejection_row()
+    def encode(text: str) -> list[int]:
         ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
         add_eos = append_eos and eos_id is not None
         # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
@@ -177,6 +177,28 @@ def build_text_row_processor(
                 ids = ids[:cap]
         if add_eos:
             ids = ids + [eos_id]
+        return ids
+
+    def process_row(row: dict[str, Any]) -> dict[str, Any]:
+        text = row.get(text_field)
+        if not isinstance(text, str) or not text:
+            return build_rejection_row()
+        ids = encode(text)
         return {"input_ids": ids, "attention_mask": [1] * len(ids)}
 
-    return process_row
+    def process_arrow(batch: dict[str, Any]) -> pa.Table:
+        texts = batch[text_field]
+        rejected = [not isinstance(text, str) or not text for text in texts]
+        sentinel = build_rejection_row()
+        ids = [sentinel["input_ids"] if drop else encode(text) for text, drop in zip(texts, rejected, strict=True)]
+        tokens = pa.array(ids, type=pa.list_(pa.int32()))
+        offsets = tokens.offsets
+        flat_mask = bytearray(b"\x01") * len(tokens.values)
+        for row, drop in enumerate(rejected):
+            if drop:
+                flat_mask[offsets[row].as_py()] = sentinel["attention_mask"][0]
+        values = pa.Array.from_buffers(pa.int8(), len(flat_mask), [None, pa.py_buffer(flat_mask)])
+        masks = pa.ListArray.from_arrays(offsets, values)
+        return pa.Table.from_arrays([tokens, masks], names=["input_ids", "attention_mask"])
+
+    return process_arrow if typed_arrow else process_row

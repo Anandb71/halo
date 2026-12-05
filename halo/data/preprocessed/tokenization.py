@@ -6,11 +6,11 @@ from collections.abc import Callable
 from typing import Any
 
 import torch
-from datasets import Dataset, Features
+from datasets import Dataset, Features, Value
 from jinja2 import TemplateError
 from PIL import UnidentifiedImageError
 from PIL.Image import DecompressionBombError
-from transformers import AutoConfig, PreTrainedTokenizer
+from transformers import AutoConfig, GemmaTokenizer, PreTrainedTokenizer
 
 from halo.data.completion_spans import (
     PACKED_SPAN_POLICY,
@@ -59,6 +59,7 @@ _VLM_ROW_DATA_ERRORS = (
 
 # Rows the fully-masked-labels refusal probes at each end of a baked split.
 _LABEL_PROBE_ROWS = 64
+_TEXT_ARROW_BATCH_ROWS = 64
 
 
 def _completion_only_labels(
@@ -153,7 +154,11 @@ def _reject_fully_masked_labels(tokenized: Dataset, split_name: str) -> None:
 
 
 def _row_processor(
-    config: PreprocessingConfig, tokenizer: PreTrainedTokenizer, eos_token_ids: frozenset[int] | None
+    config: PreprocessingConfig,
+    tokenizer: PreTrainedTokenizer,
+    eos_token_ids: frozenset[int] | None,
+    *,
+    typed_arrow: bool = False,
 ) -> Callable:
     """A packed raw-text artifact leaves the overflow to the strategy."""
     if config.mode == "text":
@@ -163,6 +168,7 @@ def _row_processor(
             text_field=config.text_field,
             append_eos=config.append_eos,
             truncate=not config.pack_sequences,
+            typed_arrow=typed_arrow,
         )
     return build_chat_row_processor(
         tokenizer=tokenizer,
@@ -230,14 +236,36 @@ def tokenize_dataset(
     if config.mode != "text" and eos_token_ids is None:
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
 
+    typed_arrow = (
+        config.mode == "text"
+        and type(tokenizer) is GemmaTokenizer
+        and not config.train_on_completions_only
+        and dataset.features.get(config.text_field) == Value("string")
+    )
+    map_kwargs = (
+        {
+            "batched": True,
+            "batch_size": _TEXT_ARROW_BATCH_ROWS,
+            "cache_key_extras": {
+                "max_length": config.max_length,
+                "pack_sequences": config.pack_sequences,
+                "append_eos": config.append_eos,
+                "text_field": config.text_field,
+                "tokenizer_backend": config.tokenizer_backend,
+            },
+        }
+        if typed_arrow
+        else {}
+    )
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
     tokenized = coordinated_map(
         dataset,
-        _row_processor(config, tokenizer, eos_token_ids),
+        _row_processor(config, tokenizer, eos_token_ids, typed_arrow=typed_arrow),
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
+        **map_kwargs,
     )
     tokenized = _drop_rejected_rows(
         tokenized,
