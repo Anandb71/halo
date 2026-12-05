@@ -21,6 +21,7 @@ from halo.distributed.parallelism_config import ParallelismConfig
 from halo.hardware import detect_gpu_model
 from halo.models.gradient_checkpointing import in_backward_pass
 from halo.models.gradient_checkpointing_plan import (
+    PARTIAL_PLAN_VERSION,
     PLAN_OFF_REMEDY,
     RUN_PLAN_VERSION,
     GradientCheckpointingPlan,
@@ -33,6 +34,7 @@ from halo.models.gradient_checkpointing_plan import (
     plan_layers,
     recompute_floor_index,
     reject_unplannable_run,
+    resolve_partial_policy,
     resolve_policy,
 )
 from halo.models.introspection.loops import is_looped
@@ -185,7 +187,10 @@ def save_gradient_checkpointing_plan(directory: str, plan: GradientCheckpointing
         if is_fs_save_rank():
             os.makedirs(directory, exist_ok=True)
             with staged_file(directory, RUN_PLAN_FILE) as staged:
-                staged.write_text(json.dumps(asdict(plan), indent=1, sort_keys=True))
+                record = asdict(plan)
+                if plan.version == RUN_PLAN_VERSION:
+                    record.pop("extra_uncheckpointed_layers")
+                staged.write_text(json.dumps(record, indent=1, sort_keys=True))
 
 
 def _read_gradient_checkpointing_plan(path: str) -> GradientCheckpointingPlan | None:
@@ -194,11 +199,9 @@ def _read_gradient_checkpointing_plan(path: str) -> GradientCheckpointingPlan | 
         return None
     with open(path) as handle:
         raw = json.load(handle)
-    if raw.get("version") != RUN_PLAN_VERSION:
+    if raw.get("version") not in (RUN_PLAN_VERSION, PARTIAL_PLAN_VERSION):
         if is_global_main_process():
-            logger.warning(
-                f"{path} has record version {raw.get('version')!r}, not {RUN_PLAN_VERSION}: it sets no floor here."
-            )
+            logger.warning(f"{path} has unsupported record version {raw.get('version')!r}: it sets no floor here.")
         return None
     return GradientCheckpointingPlan(**raw)
 
@@ -325,9 +328,22 @@ class GradientCheckpointingPlanCallback(TrainerCallback):
         world = step_memory_across_ranks(reading)
         budget = plan_budget_bytes(world, self.total_device_bytes, self.context.ep_group_size)
         every_n, predicted = resolve_policy(world, self.context.num_layers, budget, self.floor_index)
-        self.plan = GradientCheckpointingPlan(every_n_layers=every_n, fingerprint=self.context.fingerprint)
+        extra_uncheckpointed = 0
+        if (
+            every_n == 1
+            and self.context.fixed_width_rows
+            and self.context.ep_group_size == 1
+            and self.floor_index < len(candidate_policies(self.context.num_layers)) - 1
+        ):
+            extra_uncheckpointed, predicted = resolve_partial_policy(world, self.context.num_layers, budget)
+        self.plan = GradientCheckpointingPlan(
+            every_n_layers=every_n,
+            fingerprint=self.context.fingerprint,
+            version=PARTIAL_PLAN_VERSION if extra_uncheckpointed else RUN_PLAN_VERSION,
+            extra_uncheckpointed_layers=extra_uncheckpointed,
+        )
         agree_plan(self.plan)
-        apply_checkpointing_policy(model, every_n)
+        apply_checkpointing_policy(model, every_n, extra_uncheckpointed_layers=extra_uncheckpointed)
         save_gradient_checkpointing_plan(args.output_dir, self.plan)
         if is_global_main_process():
             gib = 2**30
@@ -336,11 +352,12 @@ class GradientCheckpointingPlanCallback(TrainerCallback):
                 if self.floor_index
                 else ""
             )
+            partial = f" Extra uncheckpointed layers: {extra_uncheckpointed}." if extra_uncheckpointed else ""
             logger.info(
                 f"Checkpointing plan at step {state.global_step}: every_n_layers={every_n} (0 = off{floor}), "
                 f"predicted peak {predicted / gib:.2f} GiB allocated against a {budget / gib:.2f} GiB budget (fully "
                 f"checkpointed: peak {world.peak / gib:.2f} GiB, reserved {world.reserved_peak / gib:.2f} GiB, one "
-                f"layer's activations {world.layer_recompute_bytes / gib:.3f} GiB)."
+                f"layer's activations {world.layer_recompute_bytes / gib:.3f} GiB).{partial}"
             )
 
     def on_train_end(self, args, state, control, **kwargs):

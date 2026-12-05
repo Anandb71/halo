@@ -41,6 +41,7 @@ from halo.models.gradient_checkpointing import enable_scoped_gradient_checkpoint
 from halo.models.gradient_checkpointing_plan import (
     CHECKPOINTING_OFF,
     DENSE_BUDGET_FRACTION,
+    PARTIAL_PLAN_VERSION,
     GradientCheckpointingPlan,
     PlanContext,
     StepMemory,
@@ -53,6 +54,7 @@ from halo.models.gradient_checkpointing_plan import (
     recompute_floor_index,
     refusal_reasons,
     reject_unplannable_run,
+    resolve_partial_policy,
     resolve_policy,
 )
 from halo.models.moe.router_aux_gradient import install_router_aux_gradient
@@ -304,6 +306,18 @@ def test_a_layer_count_no_policy_divides_prices_what_the_switch_checkpoints():
         assert apply_checkpointing_policy(model, k) == checkpointed_layer_count(layers, k), k
 
 
+def test_partial_policy_spaces_extra_uncheckpointed_layers_and_keeps_checkpoint_functions():
+    model = _enabled("moe")
+    layers = plan_layers(model)
+    checkpoints = [layer._gradient_checkpointing_func for layer in layers]
+    assert apply_checkpointing_policy(model, 1, extra_uncheckpointed_layers=2) == LAYERS - 2
+    assert [i for i, layer in enumerate(layers) if not layer.gradient_checkpointing] == [LAYERS // 3, 2 * LAYERS // 3]
+    assert [layer._gradient_checkpointing_func for layer in layers] == checkpoints
+    assert apply_checkpointing_policy(model, 1) == LAYERS
+    with pytest.raises(ValueError, match="every-layer policy"):
+        apply_checkpointing_policy(model, 2, extra_uncheckpointed_layers=1)
+
+
 @pytest.mark.parametrize("name", sorted(ROSTER))
 def test_the_plan_counts_and_sets_the_text_decoder_layers_on_every_family(name):
     """A multimodal checkpoint's vision blocks are GradientCheckpointingLayer too and come first in ``modules()``.
@@ -369,6 +383,16 @@ def test_resolve_policy_takes_the_least_recompute_that_fits_a_reserved_and_non_t
     assert plan_budget_bytes(_memory(non_torch_bytes=100), 1000, ep_group_size=1) == 750
     # 25% fragmentation at the measured step: the device holds reserved bytes, so the allocated budget shrinks.
     assert plan_budget_bytes(_memory(reserved_peak=125), 1000, ep_group_size=1) == 680
+
+
+def test_partial_policy_fills_the_budget_gap_to_every_other_layer():
+    step = _memory()
+    assert resolve_policy(step, LAYERS, 125) == (1, 100)
+    assert resolve_partial_policy(step, LAYERS, 125) == (2, 120)
+    assert resolve_partial_policy(step, LAYERS, 109) == (0, 100)
+    assert resolve_partial_policy(step, LAYERS, 99) == (0, 100)
+    assert resolve_partial_policy(step, LAYERS, 500) == (LAYERS // 2 - 1, 130)
+    assert resolve_partial_policy(_memory(peak=150), LAYERS, 150) == (3, 150)
 
 
 _CLEAN = PlanContext(
@@ -492,6 +516,14 @@ def test_an_unfinished_plan_floors_the_next_launch_one_step_tighter_and_a_finish
         )
 
 
+def test_an_unfinished_partial_record_floors_the_next_launch_at_full_checkpointing():
+    partial = GradientCheckpointingPlan(
+        every_n_layers=1, fingerprint=FINGERPRINT, version=PARTIAL_PLAN_VERSION, extra_uncheckpointed_layers=2
+    )
+    assert recompute_floor_index(partial, FINGERPRINT, LAYERS) == len(candidate_policies(LAYERS)) - 1
+    assert recompute_floor_index(dataclasses.replace(partial, finished=True), FINGERPRINT, LAYERS) == 0
+
+
 class _Args:
     def __init__(self, output_dir):
         self.output_dir = output_dir
@@ -535,6 +567,36 @@ def _launch(tracker, output_dir: str, *, finish: bool, total_device_bytes: int =
     every_n = callback.plan.every_n_layers
     assert flags == [every_n != CHECKPOINTING_OFF and i % every_n == 0 for i in range(LAYERS)]  # it reached the layers
     return every_n
+
+
+def test_fixed_width_partial_plan_is_saved_and_failed_restart_falls_back_to_full(tmp_path):
+    model = _enabled("dense")
+    context = dataclasses.replace(_CLEAN, packed_rows=False, fixed_width_rows=True)
+    args, state = _Args(str(tmp_path)), _State(plan_callback.MEASURE_STEP)
+    path = tmp_path / RUN_PLAN_FILE
+
+    def measured_launch(floor_index=0):
+        callback = GradientCheckpointingPlanCallback(context, total_device_bytes=148, floor_index=floor_index)
+        with mock.patch.object(plan_callback, "StepMemoryProbe") as probe:
+            probe.return_value.close.return_value = _memory()
+            for _ in range(plan_callback.MEASURE_STEP):
+                callback.on_step_begin(args, state, None, model=model)
+            callback.on_step_end(args, state, None, model=model)
+        return callback
+
+    partial = measured_launch()
+    record = json.loads(path.read_text())
+    assert (record["version"], record["extra_uncheckpointed_layers"], record["finished"]) == (2, 2, False)
+    assert sum(layer.gradient_checkpointing for layer in plan_layers(model)) == LAYERS - 2
+    floor = restore_recompute_floor(args.output_dir, FINGERPRINT, LAYERS)
+    assert floor == len(candidate_policies(LAYERS)) - 1
+
+    restarted = measured_launch(floor)
+    assert all(layer.gradient_checkpointing for layer in plan_layers(model))
+    assert "extra_uncheckpointed_layers" not in json.loads(path.read_text())
+    restarted.on_train_end(args, state, None)
+    assert restore_recompute_floor(args.output_dir, FINGERPRINT, LAYERS) == 0
+    assert partial.plan.extra_uncheckpointed_layers == 2
 
 
 def test_restarts_after_unfinished_runs_tighten_to_full_and_a_finished_run_lifts_the_floor(tmp_path):
