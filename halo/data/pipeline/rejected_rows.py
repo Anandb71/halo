@@ -3,6 +3,9 @@
 import logging
 from typing import Any
 
+import numpy as np
+import pyarrow as pa
+import pyarrow.compute as pc
 from datasets import Dataset, DatasetDict
 
 from halo.runtime.ranks import is_local_main_process
@@ -61,6 +64,25 @@ def is_valid_example(row: dict[str, Any], filter_field: str = "input_ids") -> bo
         return False
     mask = row.get("attention_mask")
     return mask is None or any(mask)
+
+
+def is_valid_token_batch(rows: pa.Table) -> list[bool]:
+    """Apply the rejection predicate to numeric token rows without converting their tokens to Python lists."""
+    has_ids = pc.fill_null(pc.greater(pc.list_value_length(rows["input_ids"]), 0), False)
+    mask_batches = []
+    for masks in rows["attention_mask"].chunks:
+        offsets = masks.offsets.to_numpy(zero_copy_only=False)
+        start = int(offsets[0])
+        values = masks.values.slice(start, int(offsets[-1]) - start)
+        active = pc.fill_null(pc.cast(values, pa.bool_()), False).to_numpy(zero_copy_only=False)
+        nonempty = np.flatnonzero(offsets[1:] > offsets[:-1])
+        # reduceat needs strictly increasing, in-bounds starts. Empty rows contribute no active tokens.
+        valid = np.zeros(len(masks), dtype=np.bool_)
+        valid[nonempty] = np.logical_or.reduceat(active, offsets[nonempty] - start)
+        # A null mask follows the same contract as a missing mask in the row predicate.
+        valid |= pc.is_null(masks).to_numpy(zero_copy_only=False)
+        mask_batches.append(pa.array(valid))
+    return pc.and_(has_ids, pa.chunked_array(mask_batches, type=pa.bool_())).to_pylist()
 
 
 def dataset_total_size(dataset: Dataset | DatasetDict) -> int:

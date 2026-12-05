@@ -9,7 +9,12 @@ from datasets import Dataset
 
 from halo.configs.grpo_online import OnlineGRPOScriptArguments
 from halo.data.pipeline.coordinated_map import coordinated_map_and_filter
-from halo.data.pipeline.rejected_rows import blank_conversation, build_rejection_row, is_valid_example
+from halo.data.pipeline.rejected_rows import (
+    blank_conversation,
+    build_rejection_row,
+    is_valid_example,
+    is_valid_token_batch,
+)
 from halo.data.pipeline.text_rows import build_chat_row_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset, tokenize_vlm_dataset
@@ -173,6 +178,20 @@ def test_tokenize_dataset_text_mode_survives_all_rejected_writer_batch():
     assert len(tokenized) == _NUM_VALID
     for row in tokenized.select(range(0, len(tokenized), 100)):
         assert row["input_ids"] and all(row["attention_mask"])
+
+
+@pytest.mark.parametrize("list_type", [pa.list_, pa.large_list])
+def test_arrow_rejection_matches_the_row_predicate_on_chunk_slices(list_type):
+    ids = [[0], [], None, [1], [2], [3, 4], [5, 6], [7, 8], [9, 10], [11]]
+    masks = [[0], [], None, None, [], [0, 0], [0, 1], [1, 0], [None, -2], [1]]
+    rows = pa.table(
+        {
+            "input_ids": pa.chunked_array([ids[:3], ids[3:]], type=list_type(pa.int32())),
+            "attention_mask": pa.chunked_array([masks[:5], masks[5:]], type=list_type(pa.int8())),
+        }
+    )
+    for subset in (rows, rows.slice(1, 7), rows.slice(3, 0), rows.slice(8, 2)):
+        assert is_valid_token_batch(subset) == [is_valid_example(row) for row in subset.to_pylist()]
 
 
 def test_tokenize_dataset_all_rejected_still_fails_loud():
