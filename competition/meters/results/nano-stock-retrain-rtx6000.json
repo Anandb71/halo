@@ -1,0 +1,172 @@
+{
+  "aggregate": {
+    "base": {
+      "cases": 288,
+      "exact_masks": 37,
+      "exact_reconciliations": 49,
+      "invalid_masks": 4,
+      "missed_conflicts": 7,
+      "out_of_scope_masks": 185,
+      "true_conflicts": 48
+    },
+    "fresh_retrain": {
+      "cases": 288,
+      "exact_masks": 200,
+      "exact_reconciliations": 208,
+      "invalid_masks": 6,
+      "missed_conflicts": 8,
+      "out_of_scope_masks": 40,
+      "true_conflicts": 48
+    }
+  },
+  "base_raw_predictions_match_original_run": true,
+  "by_seed": {
+    "176813": {
+      "base": {
+        "cases": 96,
+        "exact_masks": 9,
+        "exact_reconciliations": 11,
+        "invalid_masks": 0,
+        "missed_conflicts": 1,
+        "out_of_scope_masks": 67,
+        "true_conflicts": 16
+      },
+      "fresh_retrain": {
+        "cases": 96,
+        "exact_masks": 73,
+        "exact_reconciliations": 74,
+        "invalid_masks": 1,
+        "missed_conflicts": 3,
+        "out_of_scope_masks": 10,
+        "true_conflicts": 16
+      }
+    },
+    "190081": {
+      "base": {
+        "cases": 96,
+        "exact_masks": 13,
+        "exact_reconciliations": 19,
+        "invalid_masks": 1,
+        "missed_conflicts": 1,
+        "out_of_scope_masks": 61,
+        "true_conflicts": 16
+      },
+      "fresh_retrain": {
+        "cases": 96,
+        "exact_masks": 63,
+        "exact_reconciliations": 67,
+        "invalid_masks": 0,
+        "missed_conflicts": 3,
+        "out_of_scope_masks": 13,
+        "true_conflicts": 16
+      }
+    },
+    "29581": {
+      "base": {
+        "cases": 96,
+        "exact_masks": 15,
+        "exact_reconciliations": 19,
+        "invalid_masks": 3,
+        "missed_conflicts": 5,
+        "out_of_scope_masks": 57,
+        "true_conflicts": 16
+      },
+      "fresh_retrain": {
+        "cases": 96,
+        "exact_masks": 64,
+        "exact_reconciliations": 67,
+        "invalid_masks": 5,
+        "missed_conflicts": 2,
+        "out_of_scope_masks": 17,
+        "true_conflicts": 16
+      }
+    }
+  },
+  "canonical_evaluation_sha256": {
+    "gold": "18c336b3ce269756a53bbe48b82bab3721b8a19da797af2c288ae0358a2fe7e4",
+    "inputs": "ddaacc3603386af35538b5fa1773928369119a2379fcd6a4941e2b90c0b416b3"
+  },
+  "decoding": {
+    "attention": "sdpa",
+    "batch_size": 1,
+    "context": 512,
+    "greedy": true,
+    "max_new_tokens": 8,
+    "precision": "bf16"
+  },
+  "effective_training_input_sha256": {
+    "data/halo-sft.yaml": "8bb8fc3cef4684aad406abd227179da71cb5f06bf4e02c9a69be57e8b157a9a9",
+    "data/train.jsonl": "91e9a2f4eaa6f632327a2a60858daaac23bd7c05be13b7c200630d18b6f6b17f"
+  },
+  "evaluation_seeds": [
+    29581,
+    176813,
+    190081
+  ],
+  "fresh_checkpoint_sha256": {
+    "adapter_config.json": "c1301787184c95236794d062a8be07f65c7c0e25438336e21fe128ca1ea5414b",
+    "adapter_model.safetensors": "8534c0f86253a39d65bdbdfa739240e11d840faffd4f0e0ace8022fddd9a46b2",
+    "trainer_state.json": "a31a2f4f63068e865cc826072346d18cb766f2a2921941dade6a139a3df6bafe"
+  },
+  "hardware": {
+    "capability": [
+      12,
+      0
+    ],
+    "cuda": "13.0",
+    "memory_bytes": 102038896640,
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "native_bf16": true,
+    "torch": "2.11.0+cu130"
+  },
+  "model": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+  "model_visible_prompts_sha256": "5d694a539b5785c9080cb565c3bc3b487a8073c8de3bb0d9fc1f3861f7c5459c",
+  "optimizer_updates": 120,
+  "raw_prediction_sha256": {
+    "adapter": "f9b68442d03b3b1257c839029e2a2acaa4de060f3259a04f432edc6694527d99",
+    "base": "4e09a51b9bdd5f3fcdecfa894b57dc629778e4cd80de315f3d934e38fa7ae695"
+  },
+  "receipt": {
+    "archive_bytes": 2499460,
+    "archive_sha256": "4f8eb0f9e4758416312da1e70696051e4fe11a52310dd24a7ea777f8351865f7",
+    "image_digest": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
+    "instance_type": "g7e.2xlarge",
+    "source_archive_sha256": "54ad417023aa17f256cb9a5a3e4b79c81dc5501f3eab023e3b051b97d60b0492"
+  },
+  "review_base_commit": "01243ffb4e39c8cd585ab0622c8b171205fd3dc4",
+  "revision": "dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
+  "scope": "same-job native BF16 evaluation after one stock retrain with staged synthetic data",
+  "selected_original_adapter": {
+    "aggregate": {
+      "cases": 288,
+      "exact_masks": 202,
+      "exact_reconciliations": 210,
+      "false_abstentions": 0,
+      "invalid_masks": 6,
+      "missed_conflicts": 7,
+      "out_of_scope_masks": 41
+    },
+    "checkpoint_sha256": {
+      "adapter_config.json": "34f41b50bc44929d629208eb6104b5ad982463f37c622c0c48a0eb13682f9c56",
+      "adapter_model.safetensors": "50e674b8757bcf276a9e012c05a52bb7646b0370aa8dd2594f81d0b22909b30d"
+    }
+  },
+  "stock_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "stock_trainer_sha256": "77ce469efdbdd446fb1e58dd77cf4c66588f73695d74aa0f7275aabb32b64165",
+  "timing_scope": {
+    "anonymous_dataset_transfer_measured": false,
+    "anonymous_stock_command_seconds": null,
+    "stage_seconds": {
+      "eval_adapter": 44.116515,
+      "eval_base": 53.727614,
+      "shell_prepare": 0.164545,
+      "snapshot_fetch": 63.70182,
+      "snapshot_verify": 4.893589,
+      "train": 99.887493
+    },
+    "training_data_staged": true,
+    "worker_wall_seconds": 287.647208
+  },
+  "training_rows": 480,
+  "training_seed": 42
+}

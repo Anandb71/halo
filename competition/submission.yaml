@@ -57,11 +57,96 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: 'python -B competition/meters/replay_bf16.py --retention "$(mktemp -d)"'
-  config: "competition/meters/nano4b-evidence-lora.yaml"
+  command: |
+    bash -s <<'HALO_NANO_ANON_RETRAIN'
+    export HALO_NANO_DATASET_REPO='Anandb71/halo-nano-retention120-data'
+    export HALO_NANO_DATASET_COMMIT='e9852953d93a9a4f78a92b46f45ca93d3117923f'
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    dataset_repo=${HALO_NANO_DATASET_REPO:?Set the public Hugging Face dataset repository}
+    dataset_commit=${HALO_NANO_DATASET_COMMIT:?Set the dataset commit SHA}
+    [[ $dataset_repo =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$ ]]
+    [[ $dataset_commit =~ ^[0-9a-f]{40}$ ]]
+
+    scratch_root=$(cd -- "${HALO_DATA_ROOT:-/tmp}" && pwd -P)
+    checkout=$(pwd -P)
+    if [[ $scratch_root == "$checkout" || $scratch_root == "$checkout/"* ]]; then
+      printf 'Choose a scratch directory outside the Halo checkout\n' >&2
+      exit 1
+    fi
+    scratch=$(mktemp -d "$scratch_root/halo-nano-retrain.XXXXXXXX")
+    export HF_HOME="$scratch/hf" HF_HUB_CACHE="$scratch/hf/hub" HF_DATASETS_CACHE="$scratch/hf/datasets"
+    export HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1
+    export TOKENIZERS_PARALLELISM=false WANDB_MODE=disabled DO_NOT_TRACK=1
+    export PYTHONPATH="$PWD" PYTHONDONTWRITEBYTECODE=1
+
+    python -B - "$dataset_repo" "$dataset_commit" "$scratch" <<'PY'
+    import hashlib
+    import json
+    import sys
+    from pathlib import Path
+
+    from huggingface_hub import hf_hub_download
+
+    repo, revision, directory = sys.argv[1:]
+    scratch = Path(directory)
+    expected = {
+        "train.jsonl": "91e9a2f4eaa6f632327a2a60858daaac23bd7c05be13b7c200630d18b6f6b17f",
+        "halo-sft.yaml": "8bb8fc3cef4684aad406abd227179da71cb5f06bf4e02c9a69be57e8b157a9a9",
+    }
+    for name, digest in expected.items():
+        path = Path(hf_hub_download(repo_id=repo, filename=name, repo_type="dataset",
+                                    revision=revision, local_dir=scratch, token=False))
+        with path.open("rb") as stream:
+            if path.resolve() != scratch / name or hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                raise SystemExit(f"Frozen training input differs: {name}")
+
+    source = (scratch / "halo-sft.yaml").read_text(encoding="utf-8")
+    for field, filename in (("dataset", "train.jsonl"), ("output_dir", "checkpoints")):
+        old = f'{field}: "/case/results/{filename}"\n'
+        if source.count(old) != 1:
+            raise SystemExit(f"Expected one archived {field} path")
+        source = source.replace(old, f"{field}: {json.dumps(str(scratch / filename))}\n", 1)
+    (scratch / "recipe.yaml").write_text(source, encoding="utf-8", newline="\n")
+    PY
+
+    cuda_include=$(python -B - <<'PY_CUDA'
+    import os
+    from pathlib import Path
+    import re
+    import stat
+
+    root_pattern = r"/usr/local/cuda(?:-13(?:\.[0-9]+){0,2})?"
+    include_pattern = root_pattern + r"(?:/targets/x86_64-linux)?/include"
+    preferred = Path(os.environ.get("CUDA_HOME", "/usr/local/cuda"))
+    roots = (preferred, Path("/usr/local/cuda"), *sorted(Path("/usr/local").glob("cuda-13.*"), reverse=True))
+    for root in roots:
+        if not re.fullmatch(root_pattern, root.as_posix()):
+            continue
+        for candidate in (root / "targets/x86_64-linux/include", root / "include"):
+            try:
+                directory = candidate.resolve(strict=True)
+                header = directory / "cuda.h"
+                info = header.stat()
+                if (re.fullmatch(include_pattern, directory.as_posix()) and header.resolve(strict=True) == header
+                        and stat.S_ISREG(info.st_mode) and 1024 <= info.st_size <= 4 * 1024**2):
+                    print(directory)
+                    raise SystemExit(0)
+            except (OSError, RuntimeError):
+                continue
+    raise SystemExit("Expected a CUDA toolkit include in the stock Blackwell image")
+    PY_CUDA
+    )
+    export CPATH="$cuda_include" C_INCLUDE_PATH="$cuda_include"
+
+    printf 'Halo training output directory %s\n' "$scratch/checkpoints"
+    python -B scripts/training/sft.py "$scratch/recipe.yaml"
+    HALO_NANO_ANON_RETRAIN
+  config: "competition/meters/nano4b-retention-120-measured.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "RTX 6000 PRO"
-  minutes: 4.248    # Measured clean replay wall 254.861 seconds, rounded up to the next 0.001 minute.
+  minutes: 2.023    # Anonymous stock command, 121.364 seconds, rounded up.
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -87,7 +172,10 @@ result:
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "frozen evaluation seed 29581", baseline: 0.19791666666666666, value: 0.7083333333333334} # 19 to 68 / 96
+    - {label: "frozen evaluation seed 176813", baseline: 0.11458333333333333, value: 0.7604166666666666} # 11 to 73 / 96
+    - {label: "frozen evaluation seed 190081", baseline: 0.19791666666666666, value: 0.71875} # 19 to 69 / 96
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -110,9 +198,9 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/Anandb71/halo-nano-retention120-model/tree/1a2e07290dba56eccdfc811754f627dedcd7e106"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: "competition/meters/nano4b-evidence-lora.yaml"
+  recipe: "competition/meters/nano4b-retention-120-measured.yaml"
   command: |-
     scratch="${HALO_NANO_TRAIN_SCRATCH:-$(mktemp -d)}"
     export HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_TELEMETRY=1
@@ -120,7 +208,7 @@ finetune:
     PYTHONPATH="$PWD/competition/meters:$PWD" python -B -c \
       'from pathlib import Path; from sys import argv; from replay_bf16 import prepare_recipe; from retention_corpus import STEPS; prepare_recipe(Path(argv[1]).resolve(), STEPS)' "$scratch" &&
     PYTHONPATH="$PWD" python -B scripts/training/sft.py "$scratch/recipe.yaml"
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
+  dataset: "https://huggingface.co/datasets/Anandb71/halo-nano-retention120-data/tree/e9852953d93a9a4f78a92b46f45ca93d3117923f"
   dataset_code: "competition/meters/retention_corpus.py"
   generated_with: []    # models that generated the data, each as "<service>: <model>"
   eval_command: |-
@@ -129,8 +217,8 @@ finetune:
     if [ -n "${HALO_ADAPTER_PATH:-}" ]; then
       set -- --adapter "$HALO_ADAPTER_PATH"
     fi
-    PYTHONPATH="$PWD" python -B competition/meters/eval_bf16_holdouts.py "$scratch" "$@"
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+    PYTHONPATH="$PWD" python -B competition/meters/retention_eval.py evaluate "$scratch" "$@"
+  eval_data: "https://huggingface.co/datasets/Anandb71/halo-nano-retention120-data/tree/e9852953d93a9a4f78a92b46f45ca93d3117923f"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -170,12 +258,12 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://anandb71-halo-nano-retention120.static.hf.space/"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/meters/results/nano-retention-rtx6000.json", "competition/meters/results/nano-holdout407119-rtx6000.json", "competition/meters/results/nano-midnight-bf16.json", "competition/meters/results/nano-midnight-nf4.json", "competition/meters/results/nano-midnight-review-audit.json"]
+artifacts: ["competition/meters/results/nano-retention-rtx6000.json", "competition/meters/results/nano-holdout407119-rtx6000.json", "competition/meters/results/nano-midnight-bf16.json", "competition/meters/results/nano-midnight-nf4.json", "competition/meters/results/nano-midnight-review-audit.json", "competition/meters/results/nano-stock-retrain-rtx6000.json", "competition/meters/results/nano-retention-eval-provenance.json", "competition/meters/results/nano-public-cold-proof.json", "competition/meters/results/logs"]
 agents:
   - {name: "Codex", model: "GPT-6"}
 notes: >-
@@ -189,12 +277,15 @@ notes: >-
   cross-midnight cases. Both models returned numeric answers on 6 of 16 conflicts. Laptop NF4
   scored 3 to 37 exact out of 96. The optional reviewer retained all exact adapter proposals and
   routed the other 46 native and 59 laptop proposals on complete synthetic packets.
+  A same-seed stock retrain on staged data scored 208/288 reconciliation and 200/288
+  masks with 8/48 missed conflicts. The trainer ran for 99.887493 seconds and the
+  full worker for 287.647208 seconds. The exact anonymous stock command took 121.364 seconds from empty caches to checkpoint 120 on a sponsored RTX PRO 6000.
 limitations: >-
   The three frozen synthetic splits were used for curriculum development and share one trained
   checkpoint. The adapter still missed 7 of 48 true conflicts. The supplemental native tests are
   synthetic and reuse the same checkpoint. The rollover shifts both the UTC date boundary and
-  clock time. Application review assumes complete normalized source data. Independent training
-  repeats and performance on real meter data remain unmeasured.
+  clock time. Application review assumes complete normalized source data. Variation across training
+  seeds and performance on real meter data remain unmeasured.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

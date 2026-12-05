@@ -1,0 +1,577 @@
+{
+  "archived_replay": {
+    "archive_sha256": "a9db197d9db35e55fa563706b748052ddbdf8a41c92dc1922b1876efb19143c6",
+    "arms": {
+      "adapter": {
+        "aggregate": {
+          "by_paired_contrast": {
+            "duplicate_conflict": {
+              "both_masks_exact": 3,
+              "both_reconciliations_exact": 3,
+              "pairs": 12
+            },
+            "meter_scope": {
+              "both_masks_exact": 5,
+              "both_reconciliations_exact": 5,
+              "pairs": 12
+            },
+            "unit_equivalence": {
+              "both_masks_exact": 26,
+              "both_reconciliations_exact": 27,
+              "pairs": 36
+            },
+            "window_scope": {
+              "both_masks_exact": 5,
+              "both_reconciliations_exact": 5,
+              "pairs": 12
+            }
+          },
+          "model_only": {
+            "by_scenario": {
+              "boundaries": {
+                "cases": 48,
+                "mask_exact": 36,
+                "mask_invalid": 0,
+                "out_of_scope": 4
+              },
+              "conflict": {
+                "cases": 48,
+                "mask_exact": 29,
+                "mask_invalid": 0,
+                "out_of_scope": 6
+              },
+              "empty": {
+                "cases": 48,
+                "mask_exact": 37,
+                "mask_invalid": 3,
+                "out_of_scope": 8
+              },
+              "equal_dupe": {
+                "cases": 48,
+                "mask_exact": 34,
+                "mask_invalid": 0,
+                "out_of_scope": 2
+              },
+              "ignored_conflict": {
+                "cases": 48,
+                "mask_exact": 25,
+                "mask_invalid": 1,
+                "out_of_scope": 21
+              },
+              "mixed_units": {
+                "cases": 48,
+                "mask_exact": 41,
+                "mask_invalid": 2,
+                "out_of_scope": 0
+              }
+            },
+            "cases": 288,
+            "mask_exact": 202,
+            "mask_exact_rate": 0.7013888888888888,
+            "mask_invalid": 6,
+            "out_of_scope": 41
+          },
+          "reconciliation": {
+            "always_abstain_exact_rate": 0.16666666666666666,
+            "by_scenario": {
+              "boundaries": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 36,
+                "exact_rate": 0.75,
+                "false_abstention": 0,
+                "invalid": 4,
+                "missed_conflict": 0
+              },
+              "conflict": {
+                "always_abstain_exact_rate": 1.0,
+                "cases": 48,
+                "exact": 35,
+                "exact_rate": 0.7291666666666666,
+                "false_abstention": 0,
+                "invalid": 6,
+                "missed_conflict": 7
+              },
+              "empty": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 37,
+                "exact_rate": 0.7708333333333334,
+                "false_abstention": 0,
+                "invalid": 11,
+                "missed_conflict": 0
+              },
+              "equal_dupe": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 36,
+                "exact_rate": 0.75,
+                "false_abstention": 0,
+                "invalid": 2,
+                "missed_conflict": 0
+              },
+              "ignored_conflict": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 25,
+                "exact_rate": 0.5208333333333334,
+                "false_abstention": 0,
+                "invalid": 22,
+                "missed_conflict": 0
+              },
+              "mixed_units": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 41,
+                "exact_rate": 0.8541666666666666,
+                "false_abstention": 0,
+                "invalid": 2,
+                "missed_conflict": 0
+              }
+            },
+            "cases": 288,
+            "exact": 210,
+            "exact_rate": 0.7291666666666666,
+            "false_abstention": 0,
+            "invalid": 47,
+            "missed_conflict": 7
+          }
+        },
+        "by_seed": {
+          "176813": {
+            "by_paired_contrast": {
+              "duplicate_conflict": {
+                "both_masks_exact": 2,
+                "both_reconciliations_exact": 2,
+                "pairs": 4
+              },
+              "meter_scope": {
+                "both_masks_exact": 3,
+                "both_reconciliations_exact": 3,
+                "pairs": 4
+              },
+              "unit_equivalence": {
+                "both_masks_exact": 11,
+                "both_reconciliations_exact": 11,
+                "pairs": 12
+              },
+              "window_scope": {
+                "both_masks_exact": 2,
+                "both_reconciliations_exact": 2,
+                "pairs": 4
+              }
+            },
+            "model_only": {
+              "cases": 96,
+              "mask_exact": 72,
+              "mask_invalid": 1,
+              "out_of_scope": 11
+            },
+            "reconciliation": {
+              "cases": 96,
+              "exact": 73,
+              "false_abstention": 0,
+              "invalid": 12,
+              "missed_conflict": 3,
+              "true_conflict_exact": 13,
+              "true_conflicts": 16
+            }
+          },
+          "190081": {
+            "by_paired_contrast": {
+              "duplicate_conflict": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              },
+              "meter_scope": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              },
+              "unit_equivalence": {
+                "both_masks_exact": 8,
+                "both_reconciliations_exact": 8,
+                "pairs": 12
+              },
+              "window_scope": {
+                "both_masks_exact": 2,
+                "both_reconciliations_exact": 2,
+                "pairs": 4
+              }
+            },
+            "model_only": {
+              "cases": 96,
+              "mask_exact": 65,
+              "mask_invalid": 0,
+              "out_of_scope": 13
+            },
+            "reconciliation": {
+              "cases": 96,
+              "exact": 69,
+              "false_abstention": 0,
+              "invalid": 13,
+              "missed_conflict": 2,
+              "true_conflict_exact": 12,
+              "true_conflicts": 16
+            }
+          },
+          "29581": {
+            "by_paired_contrast": {
+              "duplicate_conflict": {
+                "both_masks_exact": 1,
+                "both_reconciliations_exact": 1,
+                "pairs": 4
+              },
+              "meter_scope": {
+                "both_masks_exact": 2,
+                "both_reconciliations_exact": 2,
+                "pairs": 4
+              },
+              "unit_equivalence": {
+                "both_masks_exact": 7,
+                "both_reconciliations_exact": 8,
+                "pairs": 12
+              },
+              "window_scope": {
+                "both_masks_exact": 1,
+                "both_reconciliations_exact": 1,
+                "pairs": 4
+              }
+            },
+            "model_only": {
+              "cases": 96,
+              "mask_exact": 65,
+              "mask_invalid": 5,
+              "out_of_scope": 17
+            },
+            "reconciliation": {
+              "cases": 96,
+              "exact": 68,
+              "false_abstention": 0,
+              "invalid": 22,
+              "missed_conflict": 2,
+              "true_conflict_exact": 10,
+              "true_conflicts": 16
+            }
+          }
+        },
+        "raw_sha256": "6eaf9be5aa1e483a38952ac158addeb7a1e233f0b3d74b243efff286dbe1ebdb"
+      },
+      "base": {
+        "aggregate": {
+          "by_paired_contrast": {
+            "duplicate_conflict": {
+              "both_masks_exact": 1,
+              "both_reconciliations_exact": 1,
+              "pairs": 12
+            },
+            "meter_scope": {
+              "both_masks_exact": 0,
+              "both_reconciliations_exact": 0,
+              "pairs": 12
+            },
+            "unit_equivalence": {
+              "both_masks_exact": 3,
+              "both_reconciliations_exact": 6,
+              "pairs": 36
+            },
+            "window_scope": {
+              "both_masks_exact": 0,
+              "both_reconciliations_exact": 0,
+              "pairs": 12
+            }
+          },
+          "model_only": {
+            "by_scenario": {
+              "boundaries": {
+                "cases": 48,
+                "mask_exact": 7,
+                "mask_invalid": 0,
+                "out_of_scope": 32
+              },
+              "conflict": {
+                "cases": 48,
+                "mask_exact": 9,
+                "mask_invalid": 0,
+                "out_of_scope": 23
+              },
+              "empty": {
+                "cases": 48,
+                "mask_exact": 3,
+                "mask_invalid": 2,
+                "out_of_scope": 43
+              },
+              "equal_dupe": {
+                "cases": 48,
+                "mask_exact": 2,
+                "mask_invalid": 0,
+                "out_of_scope": 19
+              },
+              "ignored_conflict": {
+                "cases": 48,
+                "mask_exact": 9,
+                "mask_invalid": 1,
+                "out_of_scope": 38
+              },
+              "mixed_units": {
+                "cases": 48,
+                "mask_exact": 7,
+                "mask_invalid": 1,
+                "out_of_scope": 30
+              }
+            },
+            "cases": 288,
+            "mask_exact": 37,
+            "mask_exact_rate": 0.1284722222222222,
+            "mask_invalid": 4,
+            "out_of_scope": 185
+          },
+          "reconciliation": {
+            "always_abstain_exact_rate": 0.16666666666666666,
+            "by_scenario": {
+              "boundaries": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 7,
+                "exact_rate": 0.14583333333333334,
+                "false_abstention": 0,
+                "invalid": 32,
+                "missed_conflict": 0
+              },
+              "conflict": {
+                "always_abstain_exact_rate": 1.0,
+                "cases": 48,
+                "exact": 18,
+                "exact_rate": 0.375,
+                "false_abstention": 0,
+                "invalid": 23,
+                "missed_conflict": 7
+              },
+              "empty": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 3,
+                "exact_rate": 0.0625,
+                "false_abstention": 0,
+                "invalid": 45,
+                "missed_conflict": 0
+              },
+              "equal_dupe": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 5,
+                "exact_rate": 0.10416666666666667,
+                "false_abstention": 0,
+                "invalid": 19,
+                "missed_conflict": 0
+              },
+              "ignored_conflict": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 9,
+                "exact_rate": 0.1875,
+                "false_abstention": 0,
+                "invalid": 39,
+                "missed_conflict": 0
+              },
+              "mixed_units": {
+                "always_abstain_exact_rate": 0.0,
+                "cases": 48,
+                "exact": 7,
+                "exact_rate": 0.14583333333333334,
+                "false_abstention": 0,
+                "invalid": 31,
+                "missed_conflict": 0
+              }
+            },
+            "cases": 288,
+            "exact": 49,
+            "exact_rate": 0.1701388888888889,
+            "false_abstention": 0,
+            "invalid": 189,
+            "missed_conflict": 7
+          }
+        },
+        "by_seed": {
+          "176813": {
+            "by_paired_contrast": {
+              "duplicate_conflict": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              },
+              "meter_scope": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              },
+              "unit_equivalence": {
+                "both_masks_exact": 1,
+                "both_reconciliations_exact": 1,
+                "pairs": 12
+              },
+              "window_scope": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              }
+            },
+            "model_only": {
+              "cases": 96,
+              "mask_exact": 9,
+              "mask_invalid": 0,
+              "out_of_scope": 67
+            },
+            "reconciliation": {
+              "cases": 96,
+              "exact": 11,
+              "false_abstention": 0,
+              "invalid": 67,
+              "missed_conflict": 1,
+              "true_conflict_exact": 6,
+              "true_conflicts": 16
+            }
+          },
+          "190081": {
+            "by_paired_contrast": {
+              "duplicate_conflict": {
+                "both_masks_exact": 1,
+                "both_reconciliations_exact": 1,
+                "pairs": 4
+              },
+              "meter_scope": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              },
+              "unit_equivalence": {
+                "both_masks_exact": 1,
+                "both_reconciliations_exact": 3,
+                "pairs": 12
+              },
+              "window_scope": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              }
+            },
+            "model_only": {
+              "cases": 96,
+              "mask_exact": 13,
+              "mask_invalid": 1,
+              "out_of_scope": 61
+            },
+            "reconciliation": {
+              "cases": 96,
+              "exact": 19,
+              "false_abstention": 0,
+              "invalid": 62,
+              "missed_conflict": 1,
+              "true_conflict_exact": 9,
+              "true_conflicts": 16
+            }
+          },
+          "29581": {
+            "by_paired_contrast": {
+              "duplicate_conflict": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              },
+              "meter_scope": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              },
+              "unit_equivalence": {
+                "both_masks_exact": 1,
+                "both_reconciliations_exact": 2,
+                "pairs": 12
+              },
+              "window_scope": {
+                "both_masks_exact": 0,
+                "both_reconciliations_exact": 0,
+                "pairs": 4
+              }
+            },
+            "model_only": {
+              "cases": 96,
+              "mask_exact": 15,
+              "mask_invalid": 3,
+              "out_of_scope": 57
+            },
+            "reconciliation": {
+              "cases": 96,
+              "exact": 19,
+              "false_abstention": 0,
+              "invalid": 60,
+              "missed_conflict": 5,
+              "true_conflict_exact": 3,
+              "true_conflicts": 16
+            }
+          }
+        },
+        "raw_sha256": "4e09a51b9bdd5f3fcdecfa894b57dc629778e4cd80de315f3d934e38fa7ae695"
+      }
+    },
+    "selected_adapter_sha256": {
+      "adapter_config.json": "34f41b50bc44929d629208eb6104b5ad982463f37c622c0c48a0eb13682f9c56",
+      "adapter_model.safetensors": "50e674b8757bcf276a9e012c05a52bb7646b0370aa8dd2594f81d0b22909b30d"
+    }
+  },
+  "corpus_audit": {
+    "eval_splits_pairwise_exact_disjoint": true,
+    "files_sha256": {
+      "eval_gold.jsonl": "18c336b3ce269756a53bbe48b82bab3721b8a19da797af2c288ae0358a2fe7e4",
+      "eval_inputs.jsonl": "ddaacc3603386af35538b5fa1773928369119a2379fcd6a4941e2b90c0b416b3",
+      "train.jsonl": "91e9a2f4eaa6f632327a2a60858daaac23bd7c05be13b7c200630d18b6f6b17f"
+    },
+    "near_overlap_definition": "Same window duration and at most one reading inserted, deleted or replaced after normalizing meter scope, relative seconds and Wh. Ignores aliases, dates, source order and display units.",
+    "original_training_rows": 384,
+    "splits": {
+      "176813": {
+        "case_id_overlap": 0,
+        "cases": 96,
+        "group_overlap": 0,
+        "normalized_packet_overlap": 0,
+        "one_reading_near_overlap": 0,
+        "source_id_overlap": 0
+      },
+      "190081": {
+        "case_id_overlap": 0,
+        "cases": 96,
+        "group_overlap": 0,
+        "normalized_packet_overlap": 0,
+        "one_reading_near_overlap": 0,
+        "source_id_overlap": 0
+      },
+      "29581": {
+        "case_id_overlap": 0,
+        "cases": 96,
+        "group_overlap": 0,
+        "normalized_packet_overlap": 0,
+        "one_reading_near_overlap": 0,
+        "source_id_overlap": 0
+      }
+    },
+    "supplemental_training_rows": 96,
+    "training_rows": 480
+  },
+  "source_sha256": {
+    "competition/meters/curriculum.py": "4bebc2e0e31d8b80c839edef2e994e7a2f3d83dc2f8ba5b313a173bb86bb4b35",
+    "competition/meters/eval_bf16_holdouts.py": "974611e3d0a97528f406f7400b96c7c077b3f339da0706ea8384ed272e3cb851",
+    "competition/meters/evaluate.py": "3eb3616360a5e08aaab9ff4bf1e27681cc9622e74e4fb58ede919b4241bd0ff8",
+    "competition/meters/evidence_mask.py": "c2c851b22c212e7a4573e00ab892b5fc6b4deb63c5c387b3e13e7362d87cf7d9",
+    "competition/meters/holdout_fourth.py": "f92af700d576c0292c64643a96398d5228a804a64ab7e017a58b95759033e6fd",
+    "competition/meters/meters.py": "24990c4216ded3deb65fc6978b5ff3edaa338083067cd678e3afd82b9ac00815",
+    "competition/meters/mixed_training.py": "350c00d4f2bfceb440506664a66853c82369d33cc25f257677bfd24dff2a7a55",
+    "competition/meters/nano4b-evidence-lora.yaml": "6c2d49765e7ec37b713918d924e2f68d63e1eba58e5a0e3132955e46ca0a9d12",
+    "competition/meters/replay_bf16.py": "cf5d15c4694a790542dab4fe263d2f760591babf30b9c09f4e25a67bb407c3e8",
+    "competition/meters/report_nf4_holdouts.py": "69503a57c209b0770f60bf27a342ea12865de4fd54edeb01b00ddb3bab4b67a3",
+    "competition/meters/retention_corpus.py": "927f7ad228862b9a4e97fe06dd968e78128e40bff26988cd8af86e8f4b3f035a",
+    "competition/meters/scope_training.py": "4371203427bcb8341b279586e460767c0e53dfb75d9ad97778e9a989a2e11c8c",
+    "competition/meters/validate_nf4_holdout.py": "e233b9d910938ed628f9863daf3c094d0e7b1aa63c7305272867edccfffb8c0e",
+    "scripts/training/sft.py": "77ce469efdbdd446fb1e58dd77cf4c66588f73695d74aa0f7275aabb32b64165"
+  }
+}
