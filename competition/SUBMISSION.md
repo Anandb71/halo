@@ -1,6 +1,12 @@
 # Fixed-width activation checkpointing for Muse Glimmer
 
-This private draft is for `opt-meta` in the `sft-step-time` category. The team lead is @Anandb71. The reference row is `muse-glimmer-30b-sft-lora-1gpu` for `meta-models/Muse-Glimmer-30B`.
+This entry is for `opt-meta` in the `sft-step-time` category.
+
+Team lead: @Anandb71
+
+Final branch: [`codex/halo-opt-meta-glimmer-h200`](https://github.com/Anandb71/halo/tree/codex/halo-opt-meta-glimmer-h200).
+
+The reference row is `muse-glimmer-30b-sft-lora-1gpu` for `meta-models/Muse-Glimmer-30B`.
 
 ## What changed
 
@@ -8,7 +14,7 @@ The change lets Halo choose a layer checkpointing interval when the preprocessed
 
 ## Results
 
-The stock report measured **2360.8 → 2614.0 tokens/s/GPU** on one H200. Its aggregate gain was **1.1073×**. The grid used three interleaved repeats per side at each physical point and retained all twelve stock labels, including aliases and out-of-memory outcomes. [Unchanged stock result](results/glimmer-h200-v6/result.json)
+The stock result block reports **2360.8 → 2614.0 tokens/s/GPU** on one H200. Its aggregate gain was **1.1073×**. The grid used three interleaved repeats per side at each physical point and retained all twelve stock labels, including aliases and out-of-memory outcomes. [Unchanged stock result](results/glimmer-h200-v6/result.json)
 
 | Stock point | Outcome |
 | --- | --- |
