@@ -24,6 +24,7 @@ from halo.data.conversation import TEMPLATE_COLUMN_KNOBS, reject_unsupported_med
 from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_map, resolve_map_num_proc
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
+from halo.data.pipeline.text_shards import TEXT_SHARD_CACHE_POLICY, with_balanced_text_shards
 from halo.data.pipeline.vlm_rows import build_vlm_history
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.turn_markers import resolve_eos_token_ids, tokenize_response_template
@@ -231,13 +232,16 @@ def tokenize_dataset(
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
+    map_input = with_balanced_text_shards(dataset, config.text_field) if config.mode == "text" else dataset
     tokenized = coordinated_map(
-        dataset,
+        map_input,
         _row_processor(config, tokenizer, eos_token_ids),
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
+        # Equal and weighted shards cannot share a partially written set of worker files.
+        cache_key_extras={"text_sharding": TEXT_SHARD_CACHE_POLICY} if map_input is not dataset else None,
     )
     tokenized = _drop_rejected_rows(
         tokenized,

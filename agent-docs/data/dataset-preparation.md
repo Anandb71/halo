@@ -275,6 +275,10 @@ A map's callable is pickled once per map, not per worker task (`_PickledOnceCall
 `halo/data/pipeline/coordinated_map.py`), so a 190-worker bake of `HuggingFaceH4/ultrachat_200k` takes 69 s as chat
 rows and 50 s as packed text.
 
+For large raw-text datasets in the default Arrow-backed format, tokenization balances contiguous worker shards by
+UTF-8 byte lengths. It joins the mapped rows in source order before rejection and packing. Equal-row sharding
+remains available for indexed or custom-formatted inputs and when it balances the estimated work as well.
+
 The pack runs on the `--num_proc` workers too. TRL packs each 1000-row batch on its own, so every worker
 packs whole batches and the artifact holds the same rows at any worker count. Packed rows store no
 `attention_mask` (the packing collator builds its own and drops it), so a packed full-sequence text artifact
