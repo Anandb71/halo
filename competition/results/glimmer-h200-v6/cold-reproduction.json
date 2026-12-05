@@ -1,0 +1,137 @@
+{
+  "arms": {
+    "base": {
+      "cold_command_wall_seconds": 154.741,
+      "microbatch_digests_sha256": "b9797a680eb998c685961d4468ef7b9e2c3bc27115f35142cec61874e1d0de64",
+      "stock_files_sha256": {
+        "launch.json": "0ea0dda7a68b5e8ebd35280a9b876338212e615c224f588e776cf084f9115294",
+        "measure.json": "28f5e7f05a3173bd90e64a740eb1cb7c6e55bcf960d3998a4bffa874aca9a4ad",
+        "recording.json": "6418abe190c8d2e8eefba5926ad406157b50590dbe90f88ed9610afd851ea74b"
+      },
+      "stock_trainer_launch_seconds": 104.2
+    },
+    "head": {
+      "cold_command_wall_seconds": 154.753,
+      "microbatch_digests_sha256": "b9797a680eb998c685961d4468ef7b9e2c3bc27115f35142cec61874e1d0de64",
+      "stock_files_sha256": {
+        "launch.json": "7ae2a649e5e3ebd8ddefae1f5f0b8ca8a6f590f0169f38bcbc6f306925ad49fc",
+        "measure.json": "cdd20a06ab20e57b3c4c5c44e4efffc6bd171a59f73f804dbab9c74e286c1f67",
+        "recording.json": "9101741ad1908efeb06a6f8b52f373a177cffd470863771c88a5a75989fcd224"
+      },
+      "stock_trainer_launch_seconds": 101.6
+    }
+  },
+  "base_commit": "f08583f65e4bb927f0f3d61d6d16daaa01ef7824",
+  "candidate_commit": "064473185589256f0ab7b1726956799b4eaeeb34",
+  "canonical_4096_data_sha256": "0d63c5cee24e7df5cce219dc1bfcf7f5fb1d223522b8724782ddbd5a9d68253a",
+  "cold_console_sha256": "f6f877f308505a81ddc3b063445616865f9ed74be334abbc8f3860bfdaefb8f7",
+  "cold_source_archive_sha256": "04789c9c349006b2194584e6871bf05faeb0045c9d20ce08548535da12e85bde",
+  "full_grid_evidence_archive_sha256": "cdc7263a1e8fa8662c16768bccbf7307b6c0c841ed7d78262c9a0f9deac17483",
+  "full_grid_source_archive_sha256": "ebdbec1684dd81dde946b0a43d50041351497685b61ecd34ad13a66c8abe0161",
+  "hardware": {
+    "bf16": true,
+    "capability": [
+      9,
+      0
+    ],
+    "cuda": "13.0",
+    "devices": 1,
+    "driver": "580.196.07",
+    "memory_bytes": 150109880320,
+    "memory_smi_mib": 143771,
+    "mig": "Disabled",
+    "name": "NVIDIA H200",
+    "torch": "2.11.0+cu130"
+  },
+  "image": "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5",
+  "measure_script_sha256": "d48cc0d2f49b09bc69b38870b6db9b944646f413faab5a90f8b6e22aa37f790a",
+  "model": {
+    "id": "meta-models/Muse-Glimmer-30B",
+    "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7"
+  },
+  "organizer_git_blob_sha256": {
+    "compare.py": "efa3e05b0ca11f247a03fbe4b2fd40e36817fe54b2347093ef78a568c124f1d2",
+    "judging.py": "37f3181cfbd2abbc6168be30afe6be374cdb2a24ab9167dcf576d33b9b0ddabc",
+    "launching.py": "c785ce19cb84d6ff03142c3f34a06107cf204883d5682f9ad1bf3f40f166bd77",
+    "rl_metrics.py": "42f6de184b6e1bc6ca88806fdbfbe95035e30c7a191ad3b22b329425c3470f65",
+    "rows.py": "d04fbde7f6a55e7356676b4d004265532c6cf7c916ae74d4a588922e6e7f9d5a"
+  },
+  "point": "4096x1",
+  "row": "muse-glimmer-30b-sft-lora-1gpu",
+  "scope": "one cold stock measure per clean H200 checkout, with independent empty caches",
+  "stock_grid_label_dispositions": [
+    {
+      "disposition": "compared",
+      "key": "1024x1",
+      "label": "seq 1k, batch 1",
+      "measured": "1024x1"
+    },
+    {
+      "disposition": "compared",
+      "key": "1024xmax",
+      "label": "seq 1k, largest batch that fits (16)",
+      "measured": "1024x16"
+    },
+    {
+      "disposition": "compared",
+      "key": "2048x1",
+      "label": "seq 2k, batch 1",
+      "measured": "2048x1"
+    },
+    {
+      "disposition": "compared",
+      "key": "2048xmax",
+      "label": "seq 2k, largest batch that fits (8)",
+      "measured": "2048x8"
+    },
+    {
+      "disposition": "compared",
+      "key": "4096x1",
+      "label": "seq 4k, batch 1",
+      "measured": "4096x1"
+    },
+    {
+      "disposition": "compared",
+      "key": "4096xmax",
+      "label": "seq 4k, largest batch that fits (5)",
+      "measured": "4096x5"
+    },
+    {
+      "disposition": "compared",
+      "key": "8192x1",
+      "label": "seq 8k, batch 1",
+      "measured": "8192x1"
+    },
+    {
+      "disposition": "compared",
+      "key": "8192xmax",
+      "label": "seq 8k, largest batch that fits (2)",
+      "measured": "8192x2"
+    },
+    {
+      "disposition": "compared",
+      "key": "16384x1",
+      "label": "seq 16k, batch 1",
+      "measured": "16384x1"
+    },
+    {
+      "disposition": "compared",
+      "key": "16384xmax",
+      "label": "seq 16k, largest batch that fits (1)",
+      "measured": "16384x1"
+    },
+    {
+      "disposition": "common_oom",
+      "key": "32768x1",
+      "label": "seq 32k, batch 1",
+      "measured": "32768x1"
+    },
+    {
+      "disposition": "common_oom",
+      "key": "32768xmax",
+      "label": "seq 32k, largest batch that fits (1)",
+      "measured": "32768x1"
+    }
+  ],
+  "stock_result_json_sha256": "8022dab39b399f8c6de43e076e39d3bc2eb52a6ecd95b7d863961b5c5c1eab83"
+}
