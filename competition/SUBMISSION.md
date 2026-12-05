@@ -1,45 +1,30 @@
-# Submission
+# Balanced raw-text tokenization for Nemotron
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+Team lead: @Anandb71
 
-## Track
+Track: `opt-nemotron`
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+Model: `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`
 
-## What changed and why
+Public fork branch: `codex/halo-opt-nemotron-balanced-tokenizer`
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Stock CPU16 tokenization rose from 4,697,542.8 to 4,977,941.9 text tokens/s (+5.97%). The measured stage covers raw-text loading and CPU tokenization, ending before packing and training.
 
-## Result
+The raw-text map estimates row work from UTF-8 byte lengths using Arrow string offsets. It divides the source into contiguous worker shards and joins them in source order. The scalar tokenizer, rejection, and packing still use their existing code. Datasets retains its worker pool and cache handling.
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Our Inkling entry batches tokenization and moves rejection into mapping. Gemma changes how mapping emits Arrow output. GPT-OSS vectorizes the separate rejection predicate. Nemotron changes how the native map assigns raw-text rows to workers.
 
-## How to reproduce
+Platforms used: Hugging Face Jobs
 
-```bash
-# the one command from run.command in submission.yaml
+```sh
+python scripts/benchmarks/reference/compare.py measure nemotron-3.5-lightning-tokenization-cpu16
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Use clean checkouts and separate empty caches. The paired command is `python scripts/benchmarks/reference/compare.py run nemotron-3.5-lightning-tokenization-cpu16 --base db5cca3f2f529557a50dc9c76d116469dfbbdb32`.
+Release anchor `f97529981f64f407dd19a7665954d282cf6cf3e3` adds the standalone test footer to measured checkout `9ab42977458caaade2632a417eb2b0ffc3186a06`.
 
-## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+[Exact stock result](results/nemotron-balanced-cpu16/result.json) · [Stock report](results/nemotron-balanced-cpu16/report.log) · [Evidence](results/nemotron-balanced-cpu16/evidence.json)
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @Anandb71, 2026-12-02
