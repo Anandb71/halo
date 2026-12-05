@@ -77,3 +77,7 @@ def test_native_scalar_map_matches_on_cold_warm_and_partial_cache(tmp_path):
     partial = view.map(process, num_proc=2, cache_file_name=path)
     assert digest(stock) == digest(cold) == digest(warm) == digest(partial)
     assert list(partial["row"]) == list(range(len(dataset)))
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
