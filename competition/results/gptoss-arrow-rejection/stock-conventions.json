@@ -1,0 +1,40 @@
+{
+  "base": {
+    "failed": 12,
+    "passed": 754,
+    "skipped": 4
+  },
+  "base_only_failures": {},
+  "baseline_failures": {
+    "test_a_tiny_checkpoint_reloads_under_its_family_spec": 2,
+    "test_each_rank_starts_with_torchrun_omp_threads_and_partial_state_keeps_them": 2,
+    "test_every_validated_pp_moe_family_has_a_row_with_its_experts_distributed": 1,
+    "test_ring_is_refused_for_its_own_linear_attention_class": 1,
+    "test_routing_can_be_pinned_reads_the_router_contract": 1,
+    "test_routing_dependent_params_are_each_roster_familys_routers_and_routed_experts": 1,
+    "test_routing_pinned_on_its_own_picks_changes_nothing": 1,
+    "test_the_cp_roster_reaches_every_ulysses_wrapper": 1,
+    "test_the_precompute_resume_rows_cover_every_family": 1,
+    "test_the_tp_reference_rows_run_every_tp_planned_moe_family_alone_and_beside_ep": 1
+  },
+  "candidate": {
+    "failed": 12,
+    "passed": 754,
+    "skipped": 4
+  },
+  "candidate_failures": {
+    "test_a_tiny_checkpoint_reloads_under_its_family_spec": 2,
+    "test_each_rank_starts_with_torchrun_omp_threads_and_partial_state_keeps_them": 2,
+    "test_every_validated_pp_moe_family_has_a_row_with_its_experts_distributed": 1,
+    "test_ring_is_refused_for_its_own_linear_attention_class": 1,
+    "test_routing_can_be_pinned_reads_the_router_contract": 1,
+    "test_routing_dependent_params_are_each_roster_familys_routers_and_routed_experts": 1,
+    "test_routing_pinned_on_its_own_picks_changes_nothing": 1,
+    "test_the_cp_roster_reaches_every_ulysses_wrapper": 1,
+    "test_the_precompute_resume_rows_cover_every_family": 1,
+    "test_the_tp_reference_rows_run_every_tp_planned_moe_family_alone_and_beside_ep": 1
+  },
+  "candidate_only_failures": {},
+  "equal_failures": true,
+  "same_totals": true
+}

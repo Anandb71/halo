@@ -274,7 +274,8 @@
     "launches/warm-up-base.log": "a2d7a42a37b15f7c7f712bd339ec1999e404fbea4ebdc7b20be35dd8283aabb8",
     "launches/warm-up-head.log": "f4b66c23b43e34d212683d66c00c061765f2e85fa84f71f402f845ee9734c0b2",
     "report.log": "c198225f52a80974ae9aa818912241a405683c5b08447473bb8f62cfccd2d86b",
-    "result.json": "4fcdcbf5b83231da0c5bfcd8fd2236fbf5270baf6ee9e5e1a17fec26c5ee7721"
+    "result.json": "4fcdcbf5b83231da0c5bfcd8fd2236fbf5270baf6ee9e5e1a17fec26c5ee7721",
+    "stock-conventions.json": "cb4785827d45dd99305fc986e7804cc93423dc9175985aac4646e9e5643fd957"
   },
   "image_digest": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
   "kit_git_tree": "09c8f4c1b06a672e3583e3a4d0c115b70b0c533e",
@@ -335,6 +336,14 @@
   "release_code_commit": "0593db7895a47d76a507ab443346fcfe7d7c6da7",
   "row": "gpt-oss-20b-data-processing-cpu16",
   "same_candidate_tree": "6bf15aefaa1e9611630dbae2a488f351ed009b28",
+  "stock_conventions": {
+    "comparison": "stock-conventions.json",
+    "focused_cpu_data": {
+      "passed": 15,
+      "skipped": 8
+    },
+    "matching_failure_function_counts": true
+  },
   "versions": {
     "datasets": "5.0.1",
     "pyarrow": "24.0.0",
