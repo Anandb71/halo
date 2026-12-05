@@ -274,7 +274,8 @@
     "launches/warm-up-base.log": "f50bc1b0b047b0fb1e14cd12d01e50577488c18441f0be04a897096b34195ad1",
     "launches/warm-up-head.log": "0f1dd2b2a152c8c681164de46f1a1d80bd556f45ad66f0d560626b6ca09b24a5",
     "report.log": "287b58a33ddc95b5dea6a1c6e0601104302f3d4af4f8c2ccc64ac8d3a396e5f4",
-    "result.json": "189cce026fd218b1d249738304293060076ffa8d4e30637a91ce0823d5057cbe"
+    "result.json": "189cce026fd218b1d249738304293060076ffa8d4e30637a91ce0823d5057cbe",
+    "stock-conventions.json": "993041e78bbc91220e55789fcef5df3bd10cb7780d2a5669c1a7ac44e8121b73"
   },
   "image_digest": "public.ecr.aws/whitecircle/halo@sha256:828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c",
   "kit_git_tree": "09c8f4c1b06a672e3583e3a4d0c115b70b0c533e",
@@ -335,6 +336,29 @@
   },
   "release_test_only_anchor": "f97529981f64f407dd19a7665954d282cf6cf3e3",
   "row": "nemotron-3.5-lightning-tokenization-cpu16",
+  "stock_conventions": {
+    "candidate_console_sha256": "3bca009043cd04a651121b74ecdb316804786a2039893b4f4ae1db14895e3544",
+    "candidate_conventions": {
+      "failed": 12,
+      "passed": 754,
+      "skipped": 4
+    },
+    "candidate_focused_cpu_data": {
+      "failed": 0,
+      "passed": 4,
+      "skipped": 8
+    },
+    "candidate_ruff_exit_code": 0,
+    "comparison_granularity": "test function and count",
+    "convention_failure_function_counts_match": true,
+    "organizer_console_sha256": "6e6fbcf6f6b0647a449f991f714567e28730a9f64f66cc0753f5a72b812518ae",
+    "organizer_conventions": {
+      "failed": 12,
+      "passed": 754,
+      "skipped": 4
+    },
+    "receipt": "stock-conventions.json"
+  },
   "versions": {
     "datasets": "5.0.1",
     "pyarrow": "24.0.0",
