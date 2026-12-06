@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 Track `ft-mistral` using `mistralai/Ministral-3-8B-Instruct-2512-BF16`. Team lead @Anandb71.
 
-- Branch of the public fork that holds the final code: <!-- pending publication approval -->
+- Branch of the public fork that holds the final code: [`ft-ministral`](https://github.com/Anandb71/halo/tree/ft-ministral)
 
 [Release evidence and reproduction](linkage/RELEASE.md)
 
